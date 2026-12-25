@@ -45,14 +45,14 @@ Puoi anche aggiungere la pagina alla schermata principale del telefono: funziona
 
 ```nokk
 # Ciao mondo
-variabile nome = "amico"
-scrivi "Ciao " + nome + "!"
+  make nome = "amico"
+  say "Ciao " + nome + "!"
 
-ripeti 3 {
-  scrivi "Ciao!"
-}
+  loop 3 {
+    say "Ciao!"
+  }
 
-funzione doppio(n) {
+  task doppio(n) {
   restituisci n * 2
 }
 scrivi doppio(21)
@@ -90,16 +90,16 @@ L'app **Manuale** è la guida completa, tutta in italiano, dentro NOKK OS: indic
 nokk-os/
 ├── index.html          pagina unica: scrivania, barra, menu Start, dialoghi
 ├── css/
-│   ├── stile.css       tutti gli stili (temi, sfondi, finestre, app, telefono)
+│   ├── style.css       tutti gli stili (temi, sfondi, finestre, app, telefono)
 │   └── nokk-script.css stili di NOKK Script e del Manuale
 ├── js/
-│   ├── nucleo.js       stato salvato, file system, registro app, impostazioni, dialoghi
-│   ├── finestre.js     gestore delle finestre (apri, chiudi, trascina, ridimensiona)
+│   ├── core.js         stato salvato, file system, registro app, impostazioni, dialoghi
+│   ├── windows.js      gestore delle finestre (apri, chiudi, trascina, ridimensiona)
 │   ├── nokk.js         NOKK Script: tokenizzatore, analizzatore, interprete ed esempi
-│   ├── applicazioni.js le app integrate: File, Note, Calcolatrice, Terminale, Orologio, Impostazioni
+│   ├── apps.js         le app integrate: File, Note, Calcolatrice, Terminale, Orologio, Impostazioni
 │   ├── app-nokk-script.js  l'app NOKK Script (editor, output, salva/apri, chiedi, esempi)
-│   ├── manuale.js      l'app Manuale (guida a NOKK Script con esempi «Prova»)
-│   └── scrivania.js    icone, orologio, barra delle applicazioni, menu Start, avvio
+│   ├── manual.js       l'app Manuale (guida a NOKK Script con esempi «Prova»)
+│   └── desktop.js      icone, orologio, barra delle applicazioni, menu Start, avvio
 ├── tests/
 │   ├── index.html      pagina di prova: esegue tutti i test nel browser
 │   └── nokk.test.js    test automatici (funzionano in Node e nel browser)
@@ -156,9 +156,9 @@ Per usare i file del sistema:
 - `NOKK.apriFile('/Documenti/benvenuto.txt')` apre un file con l'app giusta.
 - `NOKK.associaEstensione('nokk', 'mia-app')` fa aprire i file `.nokk` con la tua app.
 
-I dettagli di ogni funzione sono commentati in `js/nucleo.js`.
+I dettagli di ogni funzione sono commentati in `js/core.js`.
 
-Per una nuova app: aggiungi un blocco `NOKK.registraApp({...})` in un nuovo file JavaScript (per esempio `js/app-nokk.js`), mettilo prima di `js/scrivania.js` in `index.html` e il gioco è fatto. In alternativa, registra l'app dopo il caricamento: scrivania e menu Start si aggiornano da soli.
+Per una nuova app: aggiungi un blocco `NOKK.registraApp({...})` in un nuovo file JavaScript (per esempio `js/app-nokk.js`), mettilo prima di `js/desktop.js` in `index.html` e il gioco è fatto. In alternativa, registra l'app dopo il caricamento: scrivania e menu Start si aggiornano da soli.
 
 ## Test automatici
 
