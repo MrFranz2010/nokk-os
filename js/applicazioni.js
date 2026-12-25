@@ -547,7 +547,7 @@
               'Comandi disponibili:',
               '  aiuto            mostra questo elenco',
               '  ls [cartella]    elenca file e cartelle',
-              '  cd [cartella]    cambia cartella (.. per salire, ~ per la raice)',
+              '  cd [cartella]    cambia cartella (.. per salire, ~ per la radice)',
               '  cat <file>       mostra il contenuto di un file',
               '  mkdir <nome>     crea una cartella',
               '  touch <nome>     crea un file vuoto',
