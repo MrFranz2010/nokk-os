@@ -192,3 +192,12 @@ Il sito è pubblicato con GitHub Pages dal ramo `main`, cartella principale:
 ## Tecnologie
 
 HTML, CSS e JavaScript puri. Nessun framework, nessuna libreria, nessuna build.
+
+
+## Pezzo 3 — Personalizzazione e Browser
+
+- Tema flat: via gradienti, ombre, vetro e angoli troppo tondi. Colori piatti, bordi netti.
+- App Browser: finestra con barra dell'indirizzo, indietro, avanti, ricarica e preferiti. I siti che bloccano l'integrazione mostrano un messaggio con «Apri in una nuova scheda».
+- Sfondo personalizzabile: preset, immagine dal dispositivo, colore pieno, gradiente semplice.
+- Impostazioni estese: colore accento, angoli, dimensione icone, dimensione testo, animazioni, formato orologio (24h/12h, secondi, data), ordine icone.
+- Tutto salvato in locale e ripristinato al riavvio.
