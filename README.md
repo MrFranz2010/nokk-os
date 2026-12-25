@@ -20,6 +20,7 @@ NOKK OS contiene:
 - **NOKK Script**: un piccolo linguaggio di programmazione in italiano, con la sua finestra per scrivere ed eseguire i programmi.
 - **Promemoria**: lista di promemoria con testo, data e ora, salvati nel file system; notifica del browser quando arriva l'ora.
 - **Convertitore**: conversione di unità (lunghezza, peso, temperatura, tempo, velocità).
+- **Calendario**: vista del mese con i giorni, oggi evidenziato e i giorni con eventi segnati; clic su un giorno per aggiungere, modificare o togliere eventi (testo e ora), tutto salvato nel file system (/Calendario/eventi.json); pulsante «Promemoria» su un evento per creare il promemoria nell'app Promemoria.
 - **Browser**: apre siti web dentro una finestra di NOKK OS.
 - **Manuale**: la guida completa a NOKK Script, dentro NOKK OS, con esempi funzionanti da provare con un tocco.
 - **Salvataggio automatico**: finestre aperte, posizioni, misure, cartelle, file e impostazioni vengono salvati e ripristinati quando ricarichi la pagina.
