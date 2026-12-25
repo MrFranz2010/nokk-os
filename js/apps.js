@@ -1468,9 +1468,10 @@
       win.titolo = 'Calendario';
       const s = win.stato;
       const oggiDate = new Date();
+      function dataLocaleISO(d) { const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, '0'); const dd = String(d.getDate()).padStart(2, '0'); return y + '-' + m + '-' + dd; }
       if (typeof s.anno !== 'number') s.anno = oggiDate.getFullYear();
       if (typeof s.mese !== 'number') s.mese = oggiDate.getMonth();
-      if (typeof s.giornoSelezionato !== 'string') s.giornoSelezionato = oggiDate.toISOString().slice(0, 10);
+      if (typeof s.giornoSelezionato !== 'string') s.giornoSelezionato = dataLocaleISO(oggiDate);
 
       let lista = carica();
 
@@ -1495,10 +1496,10 @@
 
       function pad(n) { return String(n).padStart(2, '0'); }
       function dataISO(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
-      function oggiISO() { return new Date().toISOString().slice(0, 10); }
+      function oggiISO() { const d = new Date(); const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, '0'); const dd = String(d.getDate()).padStart(2, '0'); return y + '-' + m + '-' + dd; }
 
       function eventiDelGiorno(data) {
-        return lista.filter(e => e.data === data).sort((a, b) => (a.ora || '').localeCompare(b.ora || ''));
+        return lista.filter(e => e.data === data).sort((a, b) => (a.ora || '').padStart(5, '0').localeCompare((b.ora || '').padStart(5, '0')));
       }
 
       function disegnaGriglia() {
@@ -1649,7 +1650,7 @@
           const o = new Date();
           s.anno = o.getFullYear();
           s.mese = o.getMonth();
-          s.giornoSelezionato = o.toISOString().slice(0, 10);
+          s.giornoSelezionato = oggiISO();
         } else if (a === 'aggiungi-evento') {
           aggiungiEvento();
           return;
