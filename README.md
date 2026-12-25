@@ -101,7 +101,7 @@ nokk-os/
 │   ├── core.js         stato salvato, file system, registro app, impostazioni, dialoghi
 │   ├── windows.js      gestore delle finestre (apri, chiudi, trascina, ridimensiona)
 │   ├── nokk.js         NOKK Script: tokenizzatore, analizzatore, interprete ed esempi
-│   ├── apps.js         le app integrate: File, Note, Calcolatrice, Terminale, Orologio, Impostazioni
+│   ├── apps.js         le app integrate: File, Note, Calcolatrice, Terminale, Orologio, Impostazioni, Browser, Promemoria, Convertitore, Calendario
 │   ├── app-nokk-script.js  l'app NOKK Script (editor, output, salva/apri, chiedi, esempi)
 │   ├── manual.js       l'app Manuale (guida a NOKK Script con esempi «Prova»)
 │   └── desktop.js      icone, orologio, barra delle applicazioni, menu Start, avvio
