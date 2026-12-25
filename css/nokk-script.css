@@ -131,8 +131,8 @@ html[data-tema="chiaro"] .scr-frammento { color: #5a6085; }
 .scr-chiedi {
   flex-shrink: 0;
   padding: 8px 10px 10px;
-  border-top: 1px solid rgba(124, 92, 255, .5);
-  background: rgba(124, 92, 255, .12);
+  border-top: 1px solid color-mix(in srgb, var(--accento) 50%, transparent);
+  background: color-mix(in srgb, var(--accento) 12%, transparent);
 }
 html[data-tema="chiaro"] .scr-chiedi { background: rgba(37, 99, 235, .07); }
 .scr-chiedi-domanda { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; line-height: 1.4; }
@@ -238,7 +238,7 @@ html[data-tema="chiaro"] .scr-info.errore { color: #be123c; }
   text-align: left;
 }
 .scr-voce:hover,
-.scr-voce:focus-visible { border-color: rgba(124, 92, 255, .55); background: rgba(124, 92, 255, .18); outline: none; }
+.scr-voce:focus-visible { border-color: color-mix(in srgb, var(--accento) 55%, transparent); background: color-mix(in srgb, var(--accento) 18%, transparent); outline: none; }
 .scr-voce strong { font-weight: 600; }
 .scr-voce small { color: var(--testo-2); font-size: 11.5px; line-height: 1.4; }
 .scr-modale-vuoto { margin: 0; padding: 18px 16px; color: var(--testo-2); font-size: 13px; line-height: 1.55; }
@@ -294,7 +294,7 @@ html[data-tema="chiaro"] .scr-info.errore { color: #be123c; }
   text-align: left;
 }
 .man-voce-indice:hover { background: var(--superficie-2); color: var(--testo); }
-.man-voce-indice.attiva { background: rgba(124, 92, 255, .22); color: var(--testo); }
+.man-voce-indice.attiva { background: color-mix(in srgb, var(--accento) 22%, transparent); color: var(--testo); }
 .man-voce-indice:focus-visible { outline: 2px solid var(--accento-chiaro); outline-offset: -2px; }
 .man-principale { color: var(--testo); font-size: 13px; font-weight: 700; }
 
