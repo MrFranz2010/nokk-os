@@ -16,8 +16,10 @@
   --accento-2: #22d3ee;
   --testo: #eef0ff;
   --testo-2: #a6abc9;
-  --pannello: rgba(17, 19, 38, .80);
-  --pannello-forte: rgba(20, 23, 46, .94);
+  --pannello: #111326;
+  --pannello-forte: #14172e;
+  --barra-sfondo: #191c35;
+  --barra-sfondo-attiva: #212544;
   --superficie: rgba(255, 255, 255, .05);
   --superficie-2: rgba(255, 255, 255, .10);
   --bordo: rgba(255, 255, 255, .10);
@@ -36,8 +38,10 @@ html[data-tema="chiaro"] {
   --accento-testo: color-mix(in srgb, var(--accento) 78%, black);
   --testo: #171a33;
   --testo-2: #5a6085;
-  --pannello: rgba(255, 255, 255, .82);
-  --pannello-forte: rgba(255, 255, 255, .96);
+  --pannello: #ffffff;
+  --pannello-forte: #ffffff;
+  --barra-sfondo: #f4f5fb;
+  --barra-sfondo-attiva: #e9ecf8;
   --superficie: rgba(20, 24, 60, .05);
   --superficie-2: rgba(20, 24, 60, .10);
   --bordo: rgba(20, 24, 60, .10);
@@ -260,7 +264,7 @@ html[data-tema="chiaro"] .finestra.attiva {
   flex-shrink: 0;
   padding: 0 8px 0 12px;
   border-bottom: 1px solid var(--bordo);
-  background: rgba(255, 255, 255, .03);
+  background: var(--barra-sfondo);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -268,7 +272,7 @@ html[data-tema="chiaro"] .finestra.attiva {
 }
 .finestra.trascinando .barra-titolo { cursor: grabbing; }
 .finestra.attiva .barra-titolo {
-  background: var(--superficie-2);
+  background: var(--barra-sfondo-attiva);
   box-shadow: inset 0 -2px 0 var(--accento);
 }
 .icona-finestra {

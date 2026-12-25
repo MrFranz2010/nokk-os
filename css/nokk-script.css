@@ -179,8 +179,6 @@ html[data-tema="chiaro"] .scr-info.errore { color: #be123c; }
   justify-content: center;
   padding: 16px;
   background: rgba(5, 7, 16, .6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 .scr-modale {
   display: flex;
