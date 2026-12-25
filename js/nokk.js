@@ -30,13 +30,25 @@
   class SegnaleFermato {}
 
   // ---------- Parole chiave ----------
+  // Parole chiave principali (in inglese). I sinonimi italiani e naturali
+  // restano disponibili come alias, per compatibilità e per chi preferisce
+  // l'italiano.
   const PAROLE = new Set([
-    'variabile', 'se', 'altrimenti', 'ripeti', 'finché', 'funzione',
-    'restituisci', 'interrompi', 'vero', 'falso', 'e', 'o', 'non',
-    'aggiungi', 'scrivi', 'chiedi'
+    'make', 'when', 'otherwise', 'loop', 'while', 'task',
+    'give', 'interrompi', 'yes', 'no', 'and', 'or', 'not',
+    'add', 'say', 'ask'
   ]);
-  // Si può scrivere anche senza accento: "finche"
-  const ALIAS = { 'finche': 'finché' };
+  const ALIAS = {
+    // italiano -> inglese
+    'variabile': 'make', 'se': 'when', 'altrimenti': 'otherwise',
+    'ripeti': 'loop', 'finché': 'while', 'finche': 'while', 'funzione': 'task',
+    'restituisci': 'give', 'aggiungi': 'add', 'scrivi': 'say', 'chiedi': 'ask',
+    'vero': 'yes', 'falso': 'no', 'e': 'and', 'o': 'or', 'non': 'not',
+    // sinonimi naturali
+    'else': 'otherwise', 'repeat': 'loop', 'function': 'task',
+    'return': 'give', 'true': 'yes', 'false': 'no', 'print': 'say',
+    'let': 'make', 'var': 'make', 'if': 'when'
+  };
 
   // ---------- Tokenizzatore ----------
   function tokenizza(codice) {
@@ -168,10 +180,10 @@
       let altrimenti = null;
       const dopo = pos;
       saltaACapo();
-      if (èParola('altrimenti')) {
+      if (èParola('otherwise')) {
         avanza();
         saltaACapo();
-        if (èParola('se')) altrimenti = [istruzioneSe()];
+        if (èParola('when')) altrimenti = [istruzioneSe()];
         else altrimenti = blocco();
       } else {
         pos = dopo;
@@ -184,40 +196,40 @@
 
       if (t.tipo === 'parola') {
         switch (t.valore) {
-          case 'variabile': {
+          case 'make': {
             avanza();
-            const nome = attendiNome('dopo "variabile" serve un nome, per esempio: variabile x = 5');
+            const nome = attendiNome('dopo "make" serve un nome, per esempio: make x = 5');
             attendiOp('=', 'dopo il nome della variabile serve «=»');
             return { tipo: 'variabile', nome: nome.valore, valore: espressione(), riga: t.riga };
           }
-          case 'scrivi':
+          case 'say':
             avanza();
             return { tipo: 'scrivi', valore: espressione(), riga: t.riga };
-          case 'chiedi':
+          case 'ask':
             return { tipo: 'espressione', valore: espressione(), riga: t.riga };
-          case 'aggiungi': {
+          case 'add': {
             avanza();
             const bersaglio = postfisso();
-            attendiOp(',', 'dopo "aggiungi" serve una virgola, per esempio: aggiungi lista, 4');
+            attendiOp(',', 'dopo "add" serve una virgola, per esempio: add lista, 4');
             return { tipo: 'aggiungi', bersaglio: bersaglio, valore: espressione(), riga: t.riga };
           }
-          case 'se':
+          case 'when':
             return istruzioneSe();
-          case 'ripeti': {
+          case 'loop': {
             avanza();
             const volte = espressione();
             saltaACapo();
             return { tipo: 'ripeti', volte: volte, corpo: blocco(), riga: t.riga };
           }
-          case 'finché': {
+          case 'while': {
             avanza();
             const condizione = espressione();
             saltaACapo();
             return { tipo: 'finche', condizione: condizione, corpo: blocco(), riga: t.riga };
           }
-          case 'funzione': {
+          case 'task': {
             avanza();
-            const nome = attendiNome('dopo "funzione" serve un nome, per esempio: funzione somma(a, b) { ... }');
+            const nome = attendiNome('dopo "task" serve un nome, per esempio: task somma(a, b) { ... }');
             attendiOp('(', 'dopo il nome della funzione serve «(»');
             const parametri = [];
             saltaACapo();
@@ -233,7 +245,7 @@
             saltaACapo();
             return { tipo: 'funzione', nome: nome.valore, parametri: parametri, corpo: blocco(), riga: t.riga };
           }
-          case 'restituisci': {
+          case 'give': {
             avanza();
             if (attuale().tipo === 'aCapo' || attuale().tipo === 'fine' || èOp('}')) {
               return { tipo: 'restituisci', valore: null, riga: t.riga };
@@ -277,26 +289,26 @@
 
     function o() {
       let sinistra = e();
-      while (èParola('o')) {
+      while (èParola('or')) {
         const t = avanza();
         saltaACapo();
-        sinistra = { tipo: 'logico', op: 'o', sinistra: sinistra, destra: e(), riga: t.riga };
+        sinistra = { tipo: 'logico', op: 'or', sinistra: sinistra, destra: e(), riga: t.riga };
       }
       return sinistra;
     }
 
     function e() {
       let sinistra = non();
-      while (èParola('e')) {
+      while (èParola('and')) {
         const t = avanza();
         saltaACapo();
-        sinistra = { tipo: 'logico', op: 'e', sinistra: sinistra, destra: non(), riga: t.riga };
+        sinistra = { tipo: 'logico', op: 'and', sinistra: sinistra, destra: non(), riga: t.riga };
       }
       return sinistra;
     }
 
     function non() {
-      if (èParola('non')) {
+      if (èParola('not')) {
         const t = avanza();
         saltaACapo();
         return { tipo: 'non', valore: non(), riga: t.riga };
@@ -380,9 +392,9 @@
       if (t.tipo === 'testo') { avanza(); return { tipo: 'testo', valore: t.valore, riga: t.riga }; }
       if (t.tipo === 'nome') { avanza(); return { tipo: 'variabile', nome: t.valore, riga: t.riga }; }
       if (t.tipo === 'parola') {
-        if (t.valore === 'vero') { avanza(); return { tipo: 'booleano', valore: true, riga: t.riga }; }
-        if (t.valore === 'falso') { avanza(); return { tipo: 'booleano', valore: false, riga: t.riga }; }
-        if (t.valore === 'chiedi') {
+        if (t.valore === 'yes') { avanza(); return { tipo: 'booleano', valore: true, riga: t.riga }; }
+        if (t.valore === 'no') { avanza(); return { tipo: 'booleano', valore: false, riga: t.riga }; }
+        if (t.valore === 'ask') {
           avanza();
           saltaACapo();
           return { tipo: 'chiedi', domanda: unario(), riga: t.riga };
@@ -436,7 +448,7 @@
   function inTesto(valore) {
     if (typeof valore === 'string') return valore;
     if (typeof valore === 'number') return String(arrotonda(valore));
-    if (typeof valore === 'boolean') return valore ? 'vero' : 'falso';
+    if (typeof valore === 'boolean') return valore ? 'yes' : 'no';
     if (valore === null || valore === undefined) return 'nullo';
     if (Array.isArray(valore)) {
       if (!valore.length) return '[]';
@@ -528,6 +540,14 @@
         const v = args[0];
         if (Array.isArray(v) || typeof v === 'string') return v.length;
         throw new ErroreNokk(riga, 'lunghezza vuole una lista o un testo');
+      }
+    },
+    count: {
+      nome: 'count',
+      chiama(args, riga) {
+        const v = args[0];
+        if (Array.isArray(v) || typeof v === 'string') return v.length;
+        throw new ErroreNokk(riga, 'count vuole una lista o un testo');
       }
     },
     numero: {
@@ -705,7 +725,7 @@
           return !verita(await valuta(nodo.valore));
         case 'logico': {
           const sinistra = verita(await valuta(nodo.sinistra));
-          if (nodo.op === 'e') return sinistra ? verita(await valuta(nodo.destra)) : false;
+          if (nodo.op === 'and') return sinistra ? verita(await valuta(nodo.destra)) : false;
           return sinistra ? true : verita(await valuta(nodo.destra));
         }
         case 'confronto': {
