@@ -1077,7 +1077,9 @@ html[data-tema="chiaro"] .term-prompt { color: #047857; }
   .ricerca-start input,
   .dialogo input,
   .note-area,
-  .term-input { font-size: 16px; }
+  .term-input,
+  .app-convertitore input,
+  .app-convertitore select { font-size: 16px; }
   .term-prompt, .term-riga { font-size: 12.5px; }
   .note-barra { flex-wrap: wrap; }
 }
