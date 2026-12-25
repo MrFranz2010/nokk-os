@@ -231,7 +231,7 @@ html[data-tema="chiaro"] .icona-scrivania { text-shadow: 0 1px 0 rgba(255, 255, 
   overflow: hidden;
   border: 1px solid var(--bordo);
   border-radius: var(--raggio);
-  background: var(--pannello);
+  background: var(--pannello-forte);
   box-shadow: none;
   transition: box-shadow .15s ease, border-color .15s ease, opacity .12s ease;
 }
