@@ -750,13 +750,13 @@
   NOKK.registraApp({
     id: 'impostazioni',
     nome: 'Impostazioni',
-    descrizione: 'Tema, sfondo e dati',
+    descrizione: 'Tema, sfondo e personalizzazione',
     icona: 'impostazioni',
-    colore: 'linear-gradient(135deg,#64748b,#7c5cff)',
-    larghezza: 560,
-    altezza: 500,
-    minLarghezza: 300,
-    minAltezza: 280,
+    colore: '#64748b',
+    larghezza: 600,
+    altezza: 640,
+    minLarghezza: 320,
+    minAltezza: 320,
 
     avvia(win) {
       win.titolo = 'Impostazioni';
@@ -764,14 +764,44 @@
         '<div class="app app-impostazioni">' +
           '<section class="imp-sezione">' +
             '<h3>Aspetto</h3>' +
-            '<p class="imp-aiuto">Scegli il tema e lo sfondo della scrivania.</p>' +
+            '<p class="imp-aiuto">Tema chiaro o scuro.</p>' +
             '<div class="imp-temi" role="group" aria-label="Tema">' +
               '<button type="button" class="imp-tema" data-tema="scuro"><span class="anteprima-tema tema-scuro"></span><span>Scuro</span></button>' +
               '<button type="button" class="imp-tema" data-tema="chiaro"><span class="anteprima-tema tema-chiaro"></span><span>Chiaro</span></button>' +
             '</div>' +
           '</section>' +
           '<section class="imp-sezione">' +
+            '<h3>Colore accento</h3>' +
+            '<input type="color" class="imp-colore" data-chiave="accento" value="#7c5cff" aria-label="Colore accento">' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Angoli</h3>' +
+            '<label class="imp-riga">Raggio <input type="range" min="0" max="16" data-chiave="raggio" class="imp-range"></label>' +
+            '<span class="imp-valore" data-valore="raggio"></span>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Dimensione delle icone</h3>' +
+            '<label class="imp-riga">Icone <input type="range" min="32" max="72" data-chiave="dimensioneIcone" class="imp-range"></label>' +
+            '<span class="imp-valore" data-valore="dimensioneIcone"></span>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Dimensione del testo</h3>' +
+            '<label class="imp-riga">Testo <input type="range" min="12" max="18" data-chiave="dimensioneTesto" class="imp-range"></label>' +
+            '<span class="imp-valore" data-valore="dimensioneTesto"></span>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Animazioni</h3>' +
+            '<label class="imp-toggle"><input type="checkbox" data-chiave="animazioni"> Animazioni attive</label>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Orologio</h3>' +
+            '<label class="imp-toggle"><input type="checkbox" data-chiave="orologio24h"> Formato 24 ore</label>' +
+            '<label class="imp-toggle"><input type="checkbox" data-chiave="orologioSecondi"> Mostra i secondi</label>' +
+            '<label class="imp-toggle"><input type="checkbox" data-chiave="orologioData"> Mostra la data</label>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
             '<h3>Sfondo</h3>' +
+            '<p class="imp-aiuto">Scegli un preset, un\'immagine, un colore o un gradiente.</p>' +
             '<div class="imp-sfondi">' +
               NOKK.SFONDI.map(sf =>
                 '<button type="button" class="imp-sfondo" data-sfondo="' + sf.id + '">' +
@@ -780,6 +810,19 @@
                 '</button>'
               ).join('') +
             '</div>' +
+            '<div class="imp-sfondo-extra">' +
+              '<button type="button" class="bottone secondario" data-sfondo-tipo="immagine">Immagine dal dispositivo</button>' +
+              '<input type="file" accept="image/*" class="imp-file-immagine" hidden>' +
+              '<label>Colore <input type="color" data-chiave="sfondoColore" class="imp-sfondo-colore"></label>' +
+              '<button type="button" class="bottone secondario" data-sfondo-tipo="colore">Usa colore</button>' +
+              '<button type="button" class="bottone secondario" data-sfondo-tipo="gradiente">Usa gradiente</button>' +
+              '<button type="button" class="bottone secondario" data-sfondo-tipo="preset">Usa preset</button>' +
+            '</div>' +
+          '</section>' +
+          '<section class="imp-sezione">' +
+            '<h3>Ordine delle icone</h3>' +
+            '<p class="imp-aiuto">Le icone della scrivania nell\'ordine attuale. Modifica l\'ordine spostandole (funzione semplificata: ripristina l\'ordine predefinito).</p>' +
+            '<button type="button" class="bottone secondario" data-azione="ordine-reset">Ordine predefinito</button>' +
           '</section>' +
           '<section class="imp-sezione">' +
             '<h3>Dati</h3>' +
@@ -789,29 +832,103 @@
         '</div>';
 
       const radice = win.contenuto;
+      const imp = NOKK.stato.impostazioni;
 
       function aggiorna() {
-        const imp = NOKK.stato.impostazioni;
+        const i = NOKK.stato.impostazioni;
         radice.querySelectorAll('.imp-tema').forEach(b => {
-          const attivo = b.dataset.tema === imp.tema;
+          const attivo = b.dataset.tema === i.tema;
           b.classList.toggle('attivo', attivo);
           b.setAttribute('aria-pressed', String(attivo));
         });
         radice.querySelectorAll('.imp-sfondo').forEach(b => {
-          const attivo = b.dataset.sfondo === imp.sfondo;
+          const attivo = b.dataset.sfondo === i.sfondo && (i.sfondoTipo || 'preset') === 'preset';
           b.classList.toggle('attivo', attivo);
           b.setAttribute('aria-pressed', String(attivo));
+        });
+        const col = radice.querySelector('.imp-colore');
+        if (col) col.value = i.accento || '#7c5cff';
+        const sc = radice.querySelector('.imp-sfondo-colore');
+        if (sc) sc.value = i.sfondoColore || '#1a1a2e';
+        radice.querySelectorAll('.imp-range').forEach(r => {
+          const k = r.dataset.chiave;
+          r.value = i[k];
+          const span = radice.querySelector('[data-valore="' + k + '"]');
+          if (span) span.textContent = i[k];
+        });
+        radice.querySelectorAll('.imp-toggle input').forEach(cb => {
+          const k = cb.dataset.chiave;
+          cb.checked = !!i[k];
         });
       }
 
       radice.querySelector('.imp-temi').addEventListener('click', (ev) => {
-        const bottone = ev.target.closest('.imp-tema');
-        if (bottone) NOKK.imposta({ tema: bottone.dataset.tema });
+        const b = ev.target.closest('.imp-tema');
+        if (b) NOKK.imposta({ tema: b.dataset.tema });
+      });
+
+      radice.querySelector('.imp-colore').addEventListener('input', (ev) => {
+        NOKK.imposta({ accento: ev.target.value });
+      });
+
+      radice.querySelectorAll('.imp-range').forEach(r => {
+        r.addEventListener('input', (ev) => {
+          const k = ev.target.dataset.chiave;
+          const val = Number(ev.target.value);
+          NOKK.imposta({ [k]: val });
+          const span = radice.querySelector('[data-valore="' + k + '"]');
+          if (span) span.textContent = val;
+        });
+      });
+
+      radice.querySelectorAll('.imp-toggle input').forEach(cb => {
+        cb.addEventListener('change', (ev) => {
+          const k = ev.target.dataset.chiave;
+          NOKK.imposta({ [k]: ev.target.checked });
+        });
       });
 
       radice.querySelector('.imp-sfondi').addEventListener('click', (ev) => {
-        const bottone = ev.target.closest('.imp-sfondo');
-        if (bottone) NOKK.imposta({ sfondo: bottone.dataset.sfondo });
+        const b = ev.target.closest('.imp-sfondo');
+        if (b) NOKK.imposta({ sfondo: b.dataset.sfondo, sfondoTipo: 'preset' });
+      });
+
+      const fileInput = radice.querySelector('.imp-file-immagine');
+      radice.querySelector('[data-sfondo-tipo="immagine"]').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          NOKK.imposta({ sfondoTipo: 'immagine', sfondoImmagine: reader.result });
+          NOKK.avvisa('Sfondo aggiornato.');
+        };
+        reader.readAsDataURL(f);
+      });
+
+      radice.querySelector('[data-sfondo-tipo="colore"]').addEventListener('click', () => {
+        const c = radice.querySelector('.imp-sfondo-colore').value;
+        NOKK.imposta({ sfondoTipo: 'colore', sfondoColore: c });
+      });
+
+      radice.querySelector('[data-sfondo-tipo="gradiente"]').addEventListener('click', () => {
+        const c = radice.querySelector('.imp-sfondo-colore').value;
+        NOKK.imposta({ sfondoTipo: 'gradiente', sfondoGradiente: 'linear-gradient(135deg, ' + c + ', #000000)' });
+      });
+
+      radice.querySelector('[data-sfondo-tipo="preset"]').addEventListener('click', () => {
+        NOKK.imposta({ sfondoTipo: 'preset' });
+      });
+
+      radice.querySelector('.imp-sfondo-colore').addEventListener('input', (ev) => {
+        // aggiorna il colore ma non cambia tipo
+        NOKK.stato.impostazioni.sfondoColore = ev.target.value;
+        NOKK.salvaStato();
+      });
+
+      radice.querySelector('[data-azione="ordine-reset"]').addEventListener('click', () => {
+        NOKK.imposta({ ordineIcone: null });
+        NOKK.avvisa('Ordine predefinito ripristinato.');
       });
 
       radice.querySelector('[data-azione="reimposta"]').addEventListener('click', async () => {
@@ -831,4 +948,169 @@
       aggiorna();
     }
   });
+
+
+  // ======================================================================
+  // BROWSER — navigatore web semplice (iframe + preferiti)
+  // ======================================================================
+  NOKK.registraApp({
+    id: 'browser',
+    nome: 'Browser',
+    descrizione: 'Naviga il web',
+    icona: 'ricerca',
+    colore: '#2563eb',
+    larghezza: 760,
+    altezza: 560,
+    minLarghezza: 320,
+    minAltezza: 260,
+
+    avvia(win) {
+      const s = win.stato;
+      if (!Array.isArray(s.cronologia)) s.cronologia = [];
+      if (typeof s.indice !== 'number') s.indice = -1;
+      if (!Array.isArray(s.preferiti)) s.preferiti = [];
+      if (typeof s.url !== 'string') s.url = '';
+
+      win.titolo = 'Browser';
+      win.contenuto.innerHTML =
+        '<div class="app app-browser">' +
+          '<div class="br-barra">' +
+            '<button type="button" class="br-nav" data-azione="indietro" title="Indietro" aria-label="Indietro">←</button>' +
+            '<button type="button" class="br-nav" data-azione="avanti" title="Avanti" aria-label="Avanti">→</button>' +
+            '<button type="button" class="br-nav" data-azione="ricarica" title="Ricarica" aria-label="Ricarica">↻</button>' +
+            '<input class="br-url" type="url" placeholder="Inserisci un indirizzo…" aria-label="Indirizzo" spellcheck="false" autocapitalize="off">' +
+            '<button type="button" class="br-nav" data-azione="vai" title="Vai" aria-label="Vai">Vai</button>' +
+            '<button type="button" class="br-nav" data-azione="preferito" title="Aggiungi ai preferiti" aria-label="Preferiti">★</button>' +
+          '</div>' +
+          '<div class="br-preferiti" aria-label="Preferiti"></div>' +
+          '<div class="br-area">' +
+            '<iframe class="br-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe>' +
+            '<div class="br-blocco" hidden>' +
+              '<p>Questo sito non può essere mostrato dentro NOKK OS (blocca l\'integrazione in altre pagine).</p>' +
+              '<button type="button" class="bottone primario" data-azione="apri-nuova">Apri in una nuova scheda</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const radice = win.contenuto;
+      const elUrl = radice.querySelector('.br-url');
+      const elFrame = radice.querySelector('.br-frame');
+      const elBlocco = radice.querySelector('.br-blocco');
+      const elPreferiti = radice.querySelector('.br-preferiti');
+      const btnIndietro = radice.querySelector('[data-azione="indietro"]');
+      const btnAvanti = radice.querySelector('[data-azione="avanti"]');
+
+      let timerBlocco = null;
+
+      function normalizzaUrl(valore) {
+        let v = String(valore || '').trim();
+        if (!v) return '';
+        if (!/^https?:\/\//i.test(v) && !/^about:/i.test(v)) v = 'https://' + v;
+        return v;
+      }
+
+      function aggiornaNav() {
+        btnIndietro.disabled = s.indice <= 0;
+        btnAvanti.disabled = s.indice >= s.cronologia.length - 1;
+      }
+
+      function disegnaPreferiti() {
+        if (!s.preferiti.length) { elPreferiti.innerHTML = ''; elPreferiti.hidden = true; return; }
+        elPreferiti.hidden = false;
+        elPreferiti.innerHTML = s.preferiti.map((u, i) =>
+          '<button type="button" class="br-pref" data-indice="' + i + '" title="' + NOKK.esc(u) + '">' + NOKK.esc(u.replace(/^https?:\/\//, '').slice(0, 24)) + '</button>'
+        ).join('');
+      }
+
+      function mostraBlocco(visibile) {
+        elBlocco.hidden = !visibile;
+        if (visibile) elFrame.style.visibility = 'hidden';
+        else elFrame.style.visibility = '';
+      }
+
+      function vai(url, aggiungiCronologia) {
+        const u = normalizzaUrl(url);
+        if (!u) return;
+        if (timerBlocco) clearTimeout(timerBlocco);
+        mostraBlocco(false);
+        elUrl.value = u;
+        s.url = u;
+        elFrame.src = u;
+        if (aggiungiCronologia !== false) {
+          // taglia la cronologia avanti
+          s.cronologia = s.cronologia.slice(0, s.indice + 1);
+          s.cronologia.push(u);
+          s.indice = s.cronologia.length - 1;
+        }
+        aggiornaNav();
+        NOKK.salvaStato();
+        // Rilevamento blocco: se dopo 8s l'iframe non ha caricato, mostro il fallback
+        timerBlocco = setTimeout(() => {
+          // non possiamo sapere con certezza; mostriamo il pulsante comunque come aiuto
+          // ma solo se l'iframe è vuoto
+          try {
+            if (!elFrame.contentWindow || !elFrame.contentDocument || !elFrame.contentDocument.body) {
+              mostraBlocco(true);
+            }
+          } catch (e) {
+            mostraBlocco(true);
+          }
+        }, 8000);
+      }
+
+      elFrame.addEventListener('load', () => {
+        if (timerBlocco) clearTimeout(timerBlocco);
+        try {
+          // se l'iframe è bloccato, contentDocument è null o vuoto
+          const doc = elFrame.contentDocument;
+          if (!doc || !doc.body || doc.body.innerHTML.trim() === '') {
+            mostraBlocco(true);
+          } else {
+            mostraBlocco(false);
+            try { if (elFrame.contentWindow.location.href !== 'about:blank') s.url = elFrame.contentWindow.location.href; } catch (e) {}
+          }
+        } catch (e) {
+          mostraBlocco(true);
+        }
+      });
+
+      radice.querySelector('.br-barra').addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-azione]');
+        if (!b) return;
+        const azione = b.dataset.azione;
+        if (azione === 'indietro') {
+          if (s.indice > 0) { s.indice -= 1; vai(s.cronologia[s.indice], false); }
+        } else if (azione === 'avanti') {
+          if (s.indice < s.cronologia.length - 1) { s.indice += 1; vai(s.cronologia[s.indice], false); }
+        } else if (azione === 'ricarica') {
+          vai(s.url || elUrl.value, false);
+        } else if (azione === 'vai') {
+          vai(elUrl.value, true);
+        } else if (azione === 'preferito') {
+          const u = normalizzaUrl(elUrl.value);
+          if (u && s.preferiti.indexOf(u) === -1) { s.preferiti.push(u); disegnaPreferiti(); NOKK.salvaStato(); NOKK.avvisa('Aggiunto ai preferiti.'); }
+        }
+      });
+
+      elUrl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); vai(elUrl.value, true); }
+      });
+
+      radice.querySelector('[data-azione="apri-nuova"]').addEventListener('click', () => {
+        const u = normalizzaUrl(s.url || elUrl.value);
+        if (u) window.open(u, '_blank', 'noopener');
+      });
+
+      elPreferiti.addEventListener('click', (ev) => {
+        const b = ev.target.closest('.br-pref');
+        if (b) vai(s.preferiti[Number(b.dataset.indice)], true);
+      });
+
+      disegnaPreferiti();
+      aggiornaNav();
+      if (s.url) vai(s.url, false);
+      else elUrl.focus();
+    }
+  });
+
 })();

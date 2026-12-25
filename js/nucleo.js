@@ -109,7 +109,25 @@
   function statoIniziale() {
     return {
       versione: 1,
-      impostazioni: { tema: 'scuro', sfondo: 'nokk' },
+      impostazioni: {
+        tema: 'scuro',
+        sfondo: 'nokk',
+        sfondoTipo: 'preset',     // 'preset' | 'immagine' | 'colore' | 'gradiente'
+        sfondoImmagine: '',       // data URL
+        sfondoColore: '#1a1a2e',
+        sfondoGradiente: 'linear-gradient(135deg, #1a1a2e, #16213e)',
+        accento: '#7c5cff',
+        raggio: 6,
+        dimensioneIcone: 50,
+        dimensioneTesto: 14,
+        animazioni: true,
+        orologio24h: true,
+        orologioSecondi: false,
+        orologioData: true,
+        barraAlto: false,
+        barraAltezza: 52,
+        ordineIcone: null
+      },
       fs: fsIniziale(),
       finestre: [],
       prossimoId: 1,
@@ -135,6 +153,14 @@
     }
     if (!['scuro', 'chiaro'].includes(base.impostazioni.tema)) base.impostazioni.tema = 'scuro';
     if (!NOKK.SFONDI.some(s => s.id === base.impostazioni.sfondo)) base.impostazioni.sfondo = 'nokk';
+    if (!base.impostazioni.accento) base.impostazioni.accento = '#7c5cff';
+    if (!Number.isFinite(base.impostazioni.raggio)) base.impostazioni.raggio = 6;
+    if (!Number.isFinite(base.impostazioni.dimensioneIcone)) base.impostazioni.dimensioneIcone = 50;
+    if (!Number.isFinite(base.impostazioni.dimensioneTesto)) base.impostazioni.dimensioneTesto = 14;
+    if (typeof base.impostazioni.animazioni !== 'boolean') base.impostazioni.animazioni = true;
+    if (typeof base.impostazioni.orologio24h !== 'boolean') base.impostazioni.orologio24h = true;
+    if (typeof base.impostazioni.orologioSecondi !== 'boolean') base.impostazioni.orologioSecondi = false;
+    if (typeof base.impostazioni.orologioData !== 'boolean') base.impostazioni.orologioData = true;
     return base;
   }
 
@@ -174,9 +200,47 @@
     const imp = NOKK.stato.impostazioni;
     document.documentElement.dataset.tema = imp.tema === 'chiaro' ? 'chiaro' : 'scuro';
     document.body.dataset.sfondo = NOKK.SFONDI.some(s => s.id === imp.sfondo) ? imp.sfondo : 'nokk';
+    // Sfondo personalizzato
+    applicaSfondoPersonalizzato(imp);
+    // Accento
+    document.documentElement.style.setProperty('--accento', imp.accento || '#7c5cff');
+    // Raggio
+    document.documentElement.style.setProperty('--raggio', (imp.raggio || 6) + 'px');
+    // Dimensione testo
+    document.body.style.fontSize = (imp.dimensioneTesto || 14) + 'px';
+    // Dimensione icone scrivania
+    document.documentElement.style.setProperty('--icona-size', (imp.dimensioneIcone || 50) + 'px');
+    // Animazioni
+    document.documentElement.style.setProperty('--animazioni', imp.animazioni === false ? 'none' : '');
+    document.body.classList.toggle('no-anim', imp.animazioni === false);
+    // Barra in basso: altezza
+    document.documentElement.style.setProperty('--barra-h', (imp.barraAltezza || 52) + 'px');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', imp.tema === 'chiaro' ? '#eef0fb' : '#0b0d17');
   };
+
+  function applicaSfondoPersonalizzato(imp) {
+    const tipo = imp.sfondoTipo || 'preset';
+    if (tipo === 'preset') {
+      // usa il CSS esistente via data-sfondo
+      document.body.style.background = '';
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundColor = '';
+      return;
+    }
+    if (tipo === 'immagine' && imp.sfondoImmagine) {
+      document.body.style.background = 'url(' + imp.sfondoImmagine + ') center/cover no-repeat fixed';
+      return;
+    }
+    if (tipo === 'colore') {
+      document.body.style.background = imp.sfondoColore || '#1a1a2e';
+      return;
+    }
+    if (tipo === 'gradiente') {
+      document.body.style.background = imp.sfondoGradiente || 'linear-gradient(135deg, #1a1a2e, #16213e)';
+      return;
+    }
+  }
 
   NOKK.imposta = function (modifiche) {
     Object.assign(NOKK.stato.impostazioni, modifiche);

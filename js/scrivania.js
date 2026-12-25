@@ -26,14 +26,21 @@
 
   // ---------- Icone della scrivania ----------
   function disegnaIconeScrivania() {
-    el.icone.innerHTML = NOKK.elencoApp()
-      .filter(app => !app.nascosta)
-      .map(app =>
-        '<button type="button" class="icona-scrivania" data-app="' + NOKK.esc(app.id) + '" title="Apri ' + NOKK.esc(app.nome) + '">' +
-          '<span class="tile-app" style="--colore-app:' + app.colore + '">' + NOKK.svg(app.icona) + '</span>' +
-          '<span class="nome-app">' + NOKK.esc(app.nome) + '</span>' +
-        '</button>'
-      ).join('');
+    let apps = NOKK.elencoApp().filter(app => !app.nascosta);
+    const ordine = NOKK.stato.impostazioni.ordineIcone;
+    if (Array.isArray(ordine)) {
+      const mappa = new Map(apps.map(a => [a.id, a]));
+      const ordinati = [];
+      ordine.forEach(id => { if (mappa.has(id)) { ordinati.push(mappa.get(id)); mappa.delete(id); } });
+      mappa.forEach(a => ordinati.push(a));
+      apps = ordinati;
+    }
+    el.icone.innerHTML = apps.map(app =>
+      '<button type="button" class="icona-scrivania" data-app="' + NOKK.esc(app.id) + '" title="Apri ' + NOKK.esc(app.nome) + '">' +
+        '<span class="tile-app" style="--colore-app:' + app.colore + '">' + NOKK.svg(app.icona) + '</span>' +
+        '<span class="nome-app">' + NOKK.esc(app.nome) + '</span>' +
+      '</button>'
+    ).join('');
   }
 
   // ---------- Barra delle applicazioni ----------
@@ -94,15 +101,31 @@
   }
 
   // ---------- Orologi (scrivania e barra) ----------
+  function formatoOra(opzioni) {
+    const imp = NOKK.stato.impostazioni;
+    const opts = Object.assign({}, opzioni);
+    opts.hour12 = !imp.orologio24h;
+    if (imp.orologioSecondi) opts.second = '2-digit';
+    return opts;
+  }
+
   function aggiornaOrologi() {
     const adesso = new Date();
-    el.oraBara.textContent = adesso.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    el.dataBara.textContent = adesso.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    const imp = NOKK.stato.impostazioni;
+    el.oraBara.textContent = adesso.toLocaleTimeString('it-IT', formatoOra({ hour: '2-digit', minute: '2-digit' }));
+    if (imp.orologioData) {
+      el.dataBara.textContent = adesso.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+      el.dataBara.style.display = '';
+    } else {
+      el.dataBara.style.display = 'none';
+    }
 
-    const ora = adesso.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    const ora = adesso.toLocaleTimeString('it-IT', formatoOra({ hour: '2-digit', minute: '2-digit' }));
     const data = adesso.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
     el.oraScrivania.textContent = ora;
     el.dataScrivania.textContent = data.charAt(0).toUpperCase() + data.slice(1);
+    if (!imp.orologioData) el.dataScrivania.style.display = 'none';
+    else el.dataScrivania.style.display = '';
   }
 
   function aggiornaBottoneTema() {
@@ -183,12 +206,14 @@
     });
 
     NOKK.eventi.addEventListener('impostazioni-cambiate', aggiornaBottoneTema);
+    NOKK.eventi.addEventListener('impostazioni-cambiate', aggiornaOrologi);
 
     // Se in seguito viene registrata una nuova app, aggiorna scrivania e menu Start
     NOKK.eventi.addEventListener('app-registrata', () => {
       disegnaIconeScrivania();
       disegnaElencoStart(el.ricerca.value);
     });
+    NOKK.eventi.addEventListener('impostazioni-cambiate', disegnaIconeScrivania);
 
     // Orologi
     aggiornaOrologi();
