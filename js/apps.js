@@ -1431,4 +1431,266 @@
     }
   });
 
+  // ======================================================================
+  // CALENDARIO — eventi per giorno, salvati nel file system
+  // ======================================================================
+  NOKK.registraApp({
+    id: 'calendario',
+    nome: 'Calendario',
+    descrizione: 'Eventi e appuntamenti per giorno',
+    icona: 'calendario',
+    colore: 'linear-gradient(135deg,#8b5cf6,#ec4899)',
+    larghezza: 520,
+    altezza: 620,
+    minLarghezza: 300,
+    minAltezza: 400,
+
+    avvia(win) {
+      const fs = NOKK.fs;
+      const FILE = '/Calendario/eventi.json';
+      const FILE_PROM = '/Promemoria/lista.json';
+      function assicuraCartella() {
+        if (!fs.eDirectory('/Calendario')) fs.creaCartella('/Calendario');
+      }
+      function carica() {
+        assicuraCartella();
+        if (!fs.eFile(FILE)) { fs.creaFile(FILE, '[]'); return []; }
+        try { const d = JSON.parse(fs.leggi(FILE)); return Array.isArray(d) ? d : []; }
+        catch (e) { return []; }
+      }
+      function salva(lista) {
+        assicuraCartella();
+        if (!fs.eFile(FILE)) fs.creaFile(FILE, JSON.stringify(lista));
+        else fs.scrivi(FILE, JSON.stringify(lista));
+        NOKK.salvaStato();
+      }
+
+      win.titolo = 'Calendario';
+      const s = win.stato;
+      const oggiDate = new Date();
+      if (typeof s.anno !== 'number') s.anno = oggiDate.getFullYear();
+      if (typeof s.mese !== 'number') s.mese = oggiDate.getMonth();
+      if (typeof s.giornoSelezionato !== 'string') s.giornoSelezionato = oggiDate.toISOString().slice(0, 10);
+
+      let lista = carica();
+
+      win.contenuto.innerHTML =
+        '<div class="app app-calendario">' +
+          '<div class="cal-barra">' +
+            '<button type="button" class="bottone secondario" data-azione="prec" aria-label="Mese precedente">‹</button>' +
+            '<span class="cal-titolo"></span>' +
+            '<button type="button" class="bottone secondario" data-azione="succ" aria-label="Mese successivo">›</button>' +
+            '<button type="button" class="bottone primario" data-azione="oggi">Oggi</button>' +
+          '</div>' +
+          '<div class="cal-griglia" role="grid"></div>' +
+          '<div class="cal-dettaglio"></div>' +
+        '</div>';
+
+      const radice = win.contenuto;
+      const elTitolo = radice.querySelector('.cal-titolo');
+      const elGriglia = radice.querySelector('.cal-griglia');
+      const elDettaglio = radice.querySelector('.cal-dettaglio');
+      const nomiGiorni = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+      const nomiMesi = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function dataISO(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+      function oggiISO() { return new Date().toISOString().slice(0, 10); }
+
+      function eventiDelGiorno(data) {
+        return lista.filter(e => e.data === data).sort((a, b) => (a.ora || '').localeCompare(b.ora || ''));
+      }
+
+      function disegnaGriglia() {
+        elTitolo.textContent = nomiMesi[s.mese] + ' ' + s.anno;
+        const primo = new Date(s.anno, s.mese, 1);
+        const offset = (primo.getDay() + 6) % 7; // lunedì = 0
+        const giorniNelMese = new Date(s.anno, s.mese + 1, 0).getDate();
+        let html = nomiGiorni.map(g => '<div class="cal-intestazione">' + g + '</div>').join('');
+        for (let i = 0; i < offset; i++) html += '<div class="cal-cella vuota"></div>';
+        for (let g = 1; g <= giorniNelMese; g++) {
+          const dstr = dataISO(s.anno, s.mese, g);
+          const evs = eventiDelGiorno(dstr);
+          const oggi = dstr === oggiISO();
+          const sel = dstr === s.giornoSelezionato;
+          html += '<button type="button" class="cal-cella' + (oggi ? ' oggi' : '') + (sel ? ' selezionato' : '') + (evs.length ? ' ha-eventi' : '') + '" data-data="' + dstr + '">' +
+            '<span class="cal-numero">' + g + '</span>' +
+            (evs.length ? '<span class="cal-punto">' + evs.length + '</span>' : '') +
+          '</button>';
+        }
+        elGriglia.innerHTML = html;
+      }
+
+      function formattaDataLunga(data) {
+        const d = new Date(data + 'T00:00:00');
+        if (isNaN(d.getTime())) return data;
+        return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function disegnaDettaglio() {
+        const data = s.giornoSelezionato;
+        const evs = eventiDelGiorno(data);
+        let html = '<h3 class="cal-det-titolo">' + NOKK.esc(formattaDataLunga(data)) + '</h3>';
+        html += '<button type="button" class="bottone primario" data-azione="aggiungi-evento">Nuovo evento</button>';
+        if (!evs.length) {
+          html += '<p class="cal-vuoto">Nessun evento in questo giorno.</p>';
+        } else {
+          evs.forEach(ev => {
+            html += '<div class="cal-evento">' +
+              '<div class="cal-evento-ora">' + NOKK.esc(ev.ora || '') + '</div>' +
+              '<div class="cal-evento-testo">' + NOKK.esc(ev.testo) + '</div>' +
+              '<div class="cal-evento-azioni">' +
+                '<button type="button" class="bottone secondario" data-id="' + ev.id + '" data-azione="modifica">Modifica</button>' +
+                '<button type="button" class="bottone pericolo" data-id="' + ev.id + '" data-azione="elimina">Elimina</button>' +
+                '<button type="button" class="bottone secondario" data-id="' + ev.id + '" data-azione="promemoria">Promemoria</button>' +
+              '</div>' +
+            '</div>';
+          });
+        }
+        elDettaglio.innerHTML = html;
+      }
+
+      async function aggiungiEvento() {
+        const testo = await NOKK.chiediTesto({
+          titolo: 'Nuovo evento',
+          testo: 'Testo dell\'evento:',
+          valore: '',
+          segnaposto: 'Riunione',
+          etichettaOk: 'Avanti'
+        });
+        if (testo === null || !testo.trim()) return;
+        const ora = await NOKK.chiediTesto({
+          titolo: 'Ora',
+          testo: 'Ora (formato HH:MM, lascia vuoto se nessuna):',
+          valore: '',
+          segnaposto: '10:00',
+          etichettaOk: 'Salva'
+        });
+        if (ora === null) return;
+        lista.push({ id: Date.now(), data: s.giornoSelezionato, ora: (ora || '').trim(), testo: testo.trim() });
+        salva(lista);
+        disegnaGriglia();
+        disegnaDettaglio();
+        NOKK.avvisa('Evento aggiunto.');
+      }
+
+      async function modificaEvento(id) {
+        const ev = lista.find(e => e.id === id);
+        if (!ev) return;
+        const testo = await NOKK.chiediTesto({
+          titolo: 'Modifica evento',
+          testo: 'Testo:',
+          valore: ev.testo,
+          segnaposto: 'Riunione',
+          etichettaOk: 'Avanti'
+        });
+        if (testo === null) return;
+        const ora = await NOKK.chiediTesto({
+          titolo: 'Modifica ora',
+          testo: 'Ora (HH:MM):',
+          valore: ev.ora || '',
+          segnaposto: '10:00',
+          etichettaOk: 'Salva'
+        });
+        if (ora === null) return;
+        if (testo.trim()) ev.testo = testo.trim();
+        ev.ora = (ora || '').trim();
+        salva(lista);
+        disegnaGriglia();
+        disegnaDettaglio();
+        NOKK.avvisa('Evento aggiornato.');
+      }
+
+      async function eliminaEvento(id) {
+        const ev = lista.find(e => e.id === id);
+        if (!ev) return;
+        const ok = await NOKK.conferma({
+          titolo: 'Elimina evento',
+          testo: 'Eliminare «' + ev.testo + '»?',
+          etichettaOk: 'Elimina',
+          pericoloso: true
+        });
+        if (!ok) return;
+        lista = lista.filter(e => e.id !== id);
+        salva(lista);
+        disegnaGriglia();
+        disegnaDettaglio();
+      }
+
+      function creaPromemoria(id) {
+        const ev = lista.find(e => e.id === id);
+        if (!ev) return;
+        if (!fs.eDirectory('/Promemoria')) fs.creaCartella('/Promemoria');
+        let listaP = [];
+        if (fs.eFile(FILE_PROM)) {
+          try { const d = JSON.parse(fs.leggi(FILE_PROM)); if (Array.isArray(d)) listaP = d; } catch (e) { listaP = []; }
+        } else {
+          fs.creaFile(FILE_PROM, '[]');
+        }
+        const ora = (ev.ora && /^\d{1,2}:\d{2}$/.test(ev.ora)) ? ev.ora : '09:00';
+        const d = new Date(ev.data + 'T' + ora + ':00');
+        if (isNaN(d.getTime())) { NOKK.avvisa('Data non valida.'); return; }
+        listaP.push({ id: Date.now(), testo: ev.testo, quando: d.toISOString(), fatto: false, notificato: false });
+        if (fs.eFile(FILE_PROM)) fs.scrivi(FILE_PROM, JSON.stringify(listaP));
+        else fs.creaFile(FILE_PROM, JSON.stringify(listaP));
+        NOKK.salvaStato();
+        NOKK.avvisa('Promemoria creato.');
+      }
+
+      radice.querySelector('.cal-barra').addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-azione]');
+        if (!b) return;
+        const a = b.dataset.azione;
+        if (a === 'prec') {
+          if (s.mese === 0) { s.mese = 11; s.anno--; } else s.mese--;
+        } else if (a === 'succ') {
+          if (s.mese === 11) { s.mese = 0; s.anno++; } else s.mese++;
+        } else if (a === 'oggi') {
+          const o = new Date();
+          s.anno = o.getFullYear();
+          s.mese = o.getMonth();
+          s.giornoSelezionato = o.toISOString().slice(0, 10);
+        } else if (a === 'aggiungi-evento') {
+          aggiungiEvento();
+          return;
+        }
+        disegnaGriglia();
+        disegnaDettaglio();
+        NOKK.salvaStato();
+      });
+
+      elGriglia.addEventListener('click', (ev) => {
+        const cella = ev.target.closest('.cal-cella[data-data]');
+        if (!cella) return;
+        s.giornoSelezionato = cella.dataset.data;
+        disegnaGriglia();
+        disegnaDettaglio();
+        NOKK.salvaStato();
+      });
+
+      elDettaglio.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-azione]');
+        if (!b) return;
+        const a = b.dataset.azione;
+        if (a === 'aggiungi-evento') { aggiungiEvento(); return; }
+        const id = Number(b.dataset.id);
+        if (isNaN(id)) return;
+        if (a === 'modifica') modificaEvento(id);
+        else if (a === 'elimina') eliminaEvento(id);
+        else if (a === 'promemoria') creaPromemoria(id);
+      });
+
+      const suFs = () => { lista = carica(); disegnaGriglia(); disegnaDettaglio(); };
+      NOKK.eventi.addEventListener('fs-cambiato', suFs);
+      const onChiudiPrec = win.onChiudi;
+      win.onChiudi = () => {
+        NOKK.eventi.removeEventListener('fs-cambiato', suFs);
+        if (typeof onChiudiPrec === 'function') onChiudiPrec();
+      };
+
+      disegnaGriglia();
+      disegnaDettaglio();
+    }
+  });
+
 })();
