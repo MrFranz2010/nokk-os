@@ -52,7 +52,7 @@
 
   test('variabili: numeri, testi, vero/falso', async () => {
     const u = await uscitaDi('variabile nome = "NOKK"\nvariabile anno = 2026\nvariabile attivo = vero\nscrivi nome\nscrivi anno\nscrivi attivo');
-    uguali(['NOKK', '2026', 'vero'], u);
+    uguali(['NOKK', '2026', 'yes'], u);
   });
 
   test('variabili: nome già usato', async () => {
@@ -85,17 +85,17 @@
 
   test('confronti: == != < > <= >=', async () => {
     const u = await uscitaDi('scrivi 5 == 5\nscrivi 5 != 3\nscrivi 5 < 3\nscrivi 5 > 3\nscrivi 5 <= 5\nscrivi 5 >= 6\nscrivi "a" == "a"');
-    uguali(['vero', 'vero', 'falso', 'vero', 'vero', 'falso', 'vero'], u);
+    uguali(['yes', 'yes', 'no', 'yes', 'yes', 'no', 'yes'], u);
   });
 
   test('logica: e, o, non', async () => {
     const u = await uscitaDi('scrivi vero e falso\nscrivi vero o falso\nscrivi non vero\nscrivi 3 > 2 e 1 < 2\nscrivi non 1 == 2');
-    uguali(['falso', 'vero', 'falso', 'vero', 'vero'], u);
+    uguali(['no', 'yes', 'no', 'yes', 'yes'], u);
   });
 
   test('logica: e/o non valutano la parte inutile', async () => {
     // Se "o" non fosse corto circuito, la divisione per zero darebbe errore
-    uguali(['vero'], await uscitaDi('scrivi vero o (1 / 0 == 0)'));
+    uguali(['yes'], await uscitaDi('say yes or (1 / 0 == 0)'));
   });
 
   // ---------- Condizioni ----------
@@ -180,7 +180,7 @@
   });
 
   test('funzioni: troppe chiamate annidate (ricorsione infinita)', async () => {
-    const e = await erroreDi('funzione loop(n) {\n  restituisci loop(n + 1)\n}\nscrivi loop(0)');
+    const e = await erroreDi('funzione ricorsione(n) {\n  restituisci ricorsione(n + 1)\n}\nscrivi ricorsione(0)');
     contiene(e.messaggio, 'troppe chiamate annidate');
   });
 
@@ -271,8 +271,8 @@
   test('errori: carattere non riconosciuto', async () => {
     contiene((await erroreDi('scrivi @')).testo, 'Riga 1: carattere non riconosciuto «@»');
     contiene((await erroreDi('scrivi 1 ! 2')).messaggio, 'per il diverso usa !=');
-    uguali(['vero'], await uscitaDi('se 1 != 2 {\n  scrivi "vero"\n} altrimenti {\n  scrivi "falso"\n}'));
-    uguali(['falso'], await uscitaDi('se 1 != 1 {\n  scrivi "vero"\n} altrimenti {\n  scrivi "falso"\n}'));
+    uguali(['vero'], await uscitaDi('when 1 != 2 {\n  say "vero"\n} otherwise {\n  say "falso"\n}'));
+    uguali(['falso'], await uscitaDi('when 1 != 1 {\n  say "vero"\n} otherwise {\n  say "falso"\n}'));
   });
 
   test('errori: interrompi e restituisci fuori posto', async () => {
@@ -371,7 +371,7 @@
   // ---------- Funzioni già pronte ----------
   test('funzioni base: numero e testo', async () => {
     const u = await uscitaDi('scrivi numero("42") + 1\nscrivi numero("3,5") * 2\nscrivi testo(42) + "!"\nscrivi testo(vero)');
-    uguali(['43', '7', '42!', 'vero'], u);
+    uguali(['43', '7', '42!', 'yes'], u);
   });
 
   test('funzioni base: numero() su un testo non valido', async () => {
