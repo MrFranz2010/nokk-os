@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="scuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d17">
+  <meta name="description" content="NOKK OS — un mini sistema operativo che gira interamente nel browser. File, Note, Calcolatrice, Terminale, Orologio e Impostazioni.">
+  <title>NOKK OS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='800' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body data-sfondo="nokk">
+
+  <!-- Scrivania: sfondo, orologio, icone e area delle finestre -->
+  <div class="scrivania" id="scrivania">
+    <header class="orologio-scrivania" aria-hidden="true">
+      <div class="ora" id="ora-scrivania">--:--</div>
+      <div class="data" id="data-scrivania"></div>
+    </header>
+    <div class="icone-scrivania" id="icone-scrivania"></div>
+    <main class="area-finestre" id="area-finestre"></main>
+  </div>
+
+  <!-- Barra delle applicazioni -->
+  <nav class="barra-applicazioni" id="barra-applicazioni" aria-label="Barra delle applicazioni">
+    <button type="button" class="bottone-start" id="bottone-start" aria-haspopup="true" aria-expanded="false" aria-controls="menu-start" title="Menu Start">
+      <span class="logo-nokk" aria-hidden="true">N</span>
+      <span class="etichetta-start">Start</span>
+    </button>
+    <div class="app-aperte" id="app-aperte" aria-label="App aperte"></div>
+    <div class="area-notifiche">
+      <button type="button" class="bottone-tema" id="bottone-tema" title="Cambia tema" aria-label="Cambia tema">
+        <span class="icona-sole" aria-hidden="true"></span>
+        <span class="icona-luna" aria-hidden="true"></span>
+      </button>
+      <span class="orologio-barra" aria-hidden="true">
+        <span class="ora-barra" id="ora-barra">--:--</span>
+        <span class="data-barra" id="data-barra"></span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- Menu Start con la ricerca -->
+  <div class="menu-start" id="menu-start" hidden>
+    <div class="testata-start">
+      <span class="logo-nokk" aria-hidden="true">N</span>
+      <div>
+        <strong>NOKK OS</strong>
+        <small>Le tue app</small>
+      </div>
+    </div>
+    <label class="ricerca-start">
+      <span class="icona-ricerca" aria-hidden="true"></span>
+      <input id="ricerca-start" type="search" placeholder="Cerca app…" autocomplete="off" spellcheck="false" aria-label="Cerca app">
+    </label>
+    <ul class="elenco-app-start" id="elenco-app-start"></ul>
+    <p class="vuoto-start" id="vuoto-start" hidden>Nessuna app trovata.</p>
+  </div>
+
+  <!-- Finestra di dialogo (rinomina, nome file, conferme) -->
+  <div class="dialogo-sfondo" id="dialogo" hidden>
+    <form class="dialogo" id="modulo-dialogo" novalidate>
+      <h3 id="dialogo-titolo"></h3>
+      <p id="dialogo-testo" hidden></p>
+      <input id="dialogo-campo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+      <div class="azioni-dialogo">
+        <button type="button" class="bottone secondario" id="dialogo-annulla">Annulla</button>
+        <button type="submit" class="bottone primario" id="dialogo-ok">OK</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Avvisi brevi -->
+  <div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
+
+  <!-- Script: il nucleo va sempre per primo, poi le finestre, le app e la scrivania -->
+  <script src="js/nucleo.js"></script>
+  <script src="js/finestre.js"></script>
+  <script src="js/applicazioni.js"></script>
+  <script src="js/scrivania.js"></script>
+</body>
+</html>
