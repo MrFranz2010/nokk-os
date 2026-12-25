@@ -6,7 +6,7 @@ Un mini sistema operativo che gira interamente nel browser. È statico, in itali
 
 ## Cosa c'è dentro
 
-Questa è la **base** di NOKK OS. Contiene:
+NOKK OS contiene:
 
 - **Scrivania** con sfondo, orologio e icone delle app.
 - **Finestre**: apri, chiudi, riduci a icona, ingrandisci, trascina e ridimensiona. Puoi tenere più finestre aperte insieme; quella in primo piano è evidenziata.
@@ -17,6 +17,8 @@ Questa è la **base** di NOKK OS. Contiene:
 - **Terminale** con i comandi `aiuto`, `ls`, `cd`, `cat`, `mkdir`, `touch`, `rm`, `echo`, `clear`, `data` (e `pwd`).
 - **Orologio**: ora e data in grande.
 - **Impostazioni**: tema scuro o chiaro, cinque sfondi e un pulsante per reimpostare tutto.
+- **NOKK Script**: un piccolo linguaggio di programmazione in italiano, con la sua finestra per scrivere ed eseguire i programmi.
+- **Manuale**: la guida completa a NOKK Script, dentro NOKK OS, con esempi funzionanti da provare con un tocco.
 - **Salvataggio automatico**: finestre aperte, posizioni, misure, cartelle, file e impostazioni vengono salvati e ripristinati quando ricarichi la pagina.
 
 ## Come si usa
@@ -37,18 +39,70 @@ Questa è la **base** di NOKK OS. Contiene:
 
 Puoi anche aggiungere la pagina alla schermata principale del telefono: funziona come una normale pagina web.
 
+## NOKK Script
+
+**NOKK Script** è un piccolo linguaggio di programmazione in italiano. Apri l'app **NOKK Script** dalla scrivania o dal menu Start: trovi già pronto un programma di esempio, premi **Esegui** (o `Ctrl+Invio`) e vedi il risultato nell'area **Output**.
+
+```nokk
+# Ciao mondo
+variabile nome = "amico"
+scrivi "Ciao " + nome + "!"
+
+ripeti 3 {
+  scrivi "Ciao!"
+}
+
+funzione doppio(n) {
+  restituisci n * 2
+}
+scrivi doppio(21)
+```
+
+Cosa sa fare:
+
+| Comando | Esempio |
+| --- | --- |
+| Commenti | `# questo è un commento` |
+| Variabili | `variabile nome = 5`, poi `nome = nome + 1` |
+| Numeri, testi, booleani | `3.14`, `"ciao"`, `vero`, `falso` |
+| Liste | `variabile lista = [1, 2, 3]`, `lista[0]`, `aggiungi lista, 4`, `lunghezza(lista)` |
+| Stampare | `scrivi "Ciao"`, `scrivi nome` |
+| Operazioni | `+ - * / %`, confronti `== != < > <= >=`, `e`, `o`, `non` (il `+` unisce anche i testi) |
+| Condizioni | `se condizione { ... } altrimenti { ... }` (anche `altrimenti se`) |
+| Cicli | `ripeti 10 { ... }`, `finché condizione { ... }`, `interrompi` |
+| Funzioni | `funzione somma(a, b) { restituisci a + b }`, poi `somma(2, 3)` |
+| Input | `chiedi "Come ti chiami?"`: casella dedicata sotto l'output, la pagina non si blocca |
+| Funzioni già pronte | `lunghezza`, `numero`, `testo`, `casuale(min, max)` |
+
+- **Errori chiari**: se qualcosa non va, l'output mostra in rosso il messaggio in italiano con la riga e il pezzo di codice, per esempio `Riga 4: variabile "x" non definita`. Non compaiono mai errori JavaScript.
+- **Niente cicli infiniti**: un programma viene fermato dopo 100.000 passi o 2 secondi (con un messaggio chiaro) e puoi sempre fermarlo tu con **■ Ferma**. Il tempo di attesa di `chiedi` non conta.
+- **Pulsanti della finestra**: **Esegui** (`Ctrl+Invio`), **Ferma**, **Nuovo**, **Apri**, **Salva** (`Ctrl+S`), **Esempi**. C'è anche **Pulisci** per svuotare l'output.
+- **File `.nokk`**: i programmi si salvano nel file system di NOKK OS, nella cartella `/Script` (all'inizio c'è già `ciao.nokk`), e si aprono dal File manager o dal pulsante **Apri**. Come gli altri file, restano nel browser.
+- Da telefono editor e output stanno uno sopra l'altro.
+
+### Manuale
+
+L'app **Manuale** è la guida completa, tutta in italiano, dentro NOKK OS: indice delle sezioni e dei comandi, sezione **Primi passi** (Ciao mondo, Contare fino a 10, Indovina il numero), sezione **Riferimento** con tutti i comandi e sezione **Errori e limiti**. Ogni voce ha un esempio funzionante e il pulsante **▶ Prova**: l'esempio si carica nella finestra NOKK Script e parte subito. Per «Indovina il numero» e «chiedi» rispondi nella casella che compare sotto l'output.
+
 ## Struttura dei file
 
 ```
 nokk-os/
 ├── index.html          pagina unica: scrivania, barra, menu Start, dialoghi
 ├── css/
-│   └── stile.css       tutti gli stili (temi, sfondi, finestre, app, telefono)
+│   ├── stile.css       tutti gli stili (temi, sfondi, finestre, app, telefono)
+│   └── nokk-script.css stili di NOKK Script e del Manuale
 ├── js/
 │   ├── nucleo.js       stato salvato, file system, registro app, impostazioni, dialoghi
 │   ├── finestre.js     gestore delle finestre (apri, chiudi, trascina, ridimensiona)
+│   ├── nokk.js         NOKK Script: tokenizzatore, analizzatore, interprete ed esempi
 │   ├── applicazioni.js le app integrate: File, Note, Calcolatrice, Terminale, Orologio, Impostazioni
+│   ├── app-nokk-script.js  l'app NOKK Script (editor, output, salva/apri, chiedi, esempi)
+│   ├── manuale.js      l'app Manuale (guida a NOKK Script con esempi «Prova»)
 │   └── scrivania.js    icone, orologio, barra delle applicazioni, menu Start, avvio
+├── tests/
+│   ├── index.html      pagina di prova: esegue tutti i test nel browser
+│   └── nokk.test.js    test automatici (funzionano in Node e nel browser)
 ├── README.md
 └── .nojekyll           dice a GitHub Pages di pubblicare i file così come sono
 ```
@@ -59,7 +113,7 @@ Non ci sono framework, dipendenze, build o passaggi di compilazione: sono solo H
 
 Tutto resta nel browser, nella memoria locale (`localStorage`, chiave `nokk.stato.v1`). Non viene inviato nulla a nessun server. Se cambi browser o dispositivo, o cancelli i dati del sito, parti da zero. Per ripartire da zero puoi usare **Impostazioni → Reimposta NOKK**.
 
-## Aggiungere una nuova app (per i prossimi pezzi: NOKK Script, NOKK, …)
+## Aggiungere una nuova app (per i prossimi pezzi: NOKK, …)
 
 Il sistema è pensato per ospitare altre app con lo stesso meccanismo di finestre, barra e file. Un'app è un semplice oggetto registrato con `NOKK.registraApp(...)`. Finestra, icona sulla scrivania, voce nel menu Start, pulsante nella barra e salvataggio dello stato sono automatici.
 
@@ -70,7 +124,7 @@ NOKK.registraApp({
   id: 'mia-app',                       // identificativo unico
   nome: 'Mia App',                     // nome mostrato
   descrizione: 'Cosa fa in breve',     // testo nel menu Start
-  icona: 'generica',                   // cartella, nota, calcolatrice, terminale, orologio, impostazioni, generica
+  icona: 'generica',                   // cartella, nota, calcolatrice, terminale, orologio, impostazioni, codice, libro, generica
   colore: 'linear-gradient(135deg,#7c5cff,#22d3ee)',
   larghezza: 560,                      // misura iniziale della finestra
   altezza: 420,
@@ -105,6 +159,19 @@ Per usare i file del sistema:
 I dettagli di ogni funzione sono commentati in `js/nucleo.js`.
 
 Per una nuova app: aggiungi un blocco `NOKK.registraApp({...})` in un nuovo file JavaScript (per esempio `js/app-nokk.js`), mettilo prima di `js/scrivania.js` in `index.html` e il gioco è fatto. In alternativa, registra l'app dopo il caricamento: scrivania e menu Start si aggiornano da soli.
+
+## Test automatici
+
+I test coprono i casi principali: variabili, `se`, `ripeti`, `finché`, funzioni (anche ricorsive), liste, operatori, `chiedi`, errori con la riga, ciclo infinito fermato (limite di passi e di tempo), pulsante Ferma e tutti gli esempi pronti, compresi quelli usati dal Manuale.
+
+- **Nel browser**: apri <https://mrfranz2010.github.io/nokk-os/tests/index.html> e vedi l'esito di tutti i test.
+- **Da riga di comando** (serve Node.js, nessuna dipendenza da installare):
+
+```bash
+node tests/nokk.test.js
+```
+
+L'ultima riga riporta quanti test sono riusciti, per esempio `NOKK Script — test: 64 riusciti, 0 falliti su 64`.
 
 ## Provarle in locale
 
