@@ -1083,3 +1083,23 @@ html[data-tema="chiaro"] .term-prompt { color: #047857; }
 }
 
 body.no-anim *, body.no-anim *::before, body.no-anim *::after { transition: none !important; animation: none !important; }
+
+/* ---------- Promemoria ---------- */
+.app-promemoria { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 10px; }
+.pm-barra { display: flex; gap: 8px; flex-wrap: wrap; }
+.pm-lista { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.pm-riga { border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 8px 10px; background: var(--superficie); }
+.pm-riga.fatto { opacity: .55; text-decoration: line-through; }
+.pm-riga.scaduto { border-color: #f43f5e; background: rgba(244,63,94,.08); }
+.pm-testo { font-weight: 600; }
+.pm-quando { font-size: .85em; color: var(--testo-secondario); margin-top: 2px; }
+.pm-azioni { display: flex; gap: 6px; margin-top: 6px; }
+.pm-vuota, .pm-aiuto { color: var(--testo-secondario); font-size: .9em; }
+.icona-scrivania.ha-promemoria { position: relative; }
+.icona-scrivania.ha-promemoria::after { content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; }
+/* ---------- Convertitore ---------- */
+.app-convertitore { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.cv-riga { display: flex; flex-direction: column; gap: 4px; }
+.cv-riga label { font-size: .85em; color: var(--testo-secondario); }
+.cv-riga select, .cv-riga input { padding: 8px; border: 1px solid var(--bordo); border-radius: var(--raggio); background: var(--superficie); color: var(--testo); }
+.cv-risultato { margin-top: 8px; font-size: 1.1em; font-weight: 600; padding: 10px; border: 1px solid var(--bordo); border-radius: var(--raggio); background: var(--superficie); text-align: center; }
