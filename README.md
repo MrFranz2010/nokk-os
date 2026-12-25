@@ -18,6 +18,9 @@ NOKK OS contiene:
 - **Orologio**: ora e data in grande.
 - **Impostazioni**: tema scuro o chiaro, cinque sfondi e un pulsante per reimpostare tutto.
 - **NOKK Script**: un piccolo linguaggio di programmazione in italiano, con la sua finestra per scrivere ed eseguire i programmi.
+- **Promemoria**: lista di promemoria con testo, data e ora, salvati nel file system; notifica del browser quando arriva l'ora.
+- **Convertitore**: conversione di unità (lunghezza, peso, temperatura, tempo, velocità).
+- **Browser**: apre siti web dentro una finestra di NOKK OS.
 - **Manuale**: la guida completa a NOKK Script, dentro NOKK OS, con esempi funzionanti da provare con un tocco.
 - **Salvataggio automatico**: finestre aperte, posizioni, misure, cartelle, file e impostazioni vengono salvati e ripristinati quando ricarichi la pagina.
 
@@ -38,6 +41,7 @@ NOKK OS contiene:
 4. Nel menu Start puoi cercare un'app con la tastiera.
 
 Puoi anche aggiungere la pagina alla schermata principale del telefono: funziona come una normale pagina web.
+NOKK OS è anche una PWA: con il manifest e il service worker si può installare come app e funziona anche offline per i file già caricati.
 
 ## NOKK Script
 
