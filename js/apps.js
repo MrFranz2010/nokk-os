@@ -1113,4 +1113,322 @@
     }
   });
 
+  // ======================================================================
+  // PROMEMORIA — lista di promemoria con notifica
+  // ======================================================================
+  NOKK.registraApp({
+    id: 'promemoria',
+    nome: 'Promemoria',
+    descrizione: 'Promemoria con data, ora e notifica',
+    icona: 'promemoria',
+    colore: 'linear-gradient(135deg,#f43f5e,#fb923c)',
+    larghezza: 420,
+    altezza: 520,
+    minLarghezza: 300,
+    minAltezza: 320,
+
+    avvia(win) {
+      const fs = NOKK.fs;
+      const FILE = '/Promemoria/lista.json';
+      function assicuraCartella() {
+        if (!fs.eDirectory('/Promemoria')) fs.creaCartella('/Promemoria');
+      }
+      function carica() {
+        assicuraCartella();
+        if (!fs.eFile(FILE)) { fs.creaFile(FILE, '[]'); return []; }
+        try { const d = JSON.parse(fs.leggi(FILE)); return Array.isArray(d) ? d : []; }
+        catch (e) { return []; }
+      }
+      function salva(lista) {
+        assicuraCartella();
+        if (!fs.eFile(FILE)) fs.creaFile(FILE, JSON.stringify(lista));
+        else fs.scrivi(FILE, JSON.stringify(lista));
+        NOKK.salvaStato();
+      }
+
+      win.titolo = 'Promemoria';
+      let lista = carica();
+      let notificati = new Set();
+
+      win.contenuto.innerHTML =
+        '<div class="app app-promemoria">' +
+          '<div class="pm-barra">' +
+            '<button type="button" class="bottone primario" data-azione="aggiungi">Nuovo promemoria</button>' +
+            '<button type="button" class="bottone secondario" data-azione="permesso">Notifiche</button>' +
+          '</div>' +
+          '<div class="pm-lista"></div>' +
+          '<p class="pm-aiuto">I promemoria restano salvati nel file system (/Promemoria/lista.json). Con il permesso del browser, quando arriva l\'ora parte una notifica.</p>' +
+        '</div>';
+
+      const radice = win.contenuto;
+      const elLista = radice.querySelector('.pm-lista');
+
+      function formattaDataOra(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function disegna() {
+        lista.sort((a, b) => (a.quando || '').localeCompare(b.quando || ''));
+        if (!lista.length) {
+          elLista.innerHTML = '<p class="pm-vuota">Nessun promemoria. Premi «Nuovo promemoria» per aggiungerne uno.</p>';
+          return;
+        }
+        elLista.innerHTML = lista.map((p, i) => {
+          const scaduto = !p.fatto && new Date(p.quando).getTime() <= Date.now();
+          const classe = p.fatto ? 'fatto' : (scaduto ? 'scaduto' : '');
+          return '<div class="pm-riga ' + classe + '">' +
+            '<div class="pm-testo">' + NOKK.esc(p.testo) + '</div>' +
+            '<div class="pm-quando">' + NOKK.esc(formattaDataOra(p.quando)) + '</div>' +
+            '<div class="pm-azioni">' +
+              '<button type="button" class="bottone secondario" data-i="' + i + '" data-azione="fatto">' + (p.fatto ? 'Riapri' : 'Fatto') + '</button>' +
+              '<button type="button" class="bottone pericolo" data-i="' + i + '" data-azione="elimina">Elimina</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      async function aggiungi() {
+        const testo = await NOKK.chiediTesto({
+          titolo: 'Nuovo promemoria',
+          testo: 'Testo del promemoria:',
+          valore: '',
+          segnaposto: 'Comprare il latte',
+          etichettaOk: 'Avanti'
+        });
+        if (testo === null || !testo.trim()) return;
+        // data e ora
+        const oggi = new Date();
+        const yyyy = oggi.getFullYear();
+        const mm = String(oggi.getMonth() + 1).padStart(2, '0');
+        const dd = String(oggi.getDate()).padStart(2, '0');
+        const hh = String(oggi.getHours()).padStart(2, '0');
+        const mi = String(oggi.getMinutes()).padStart(2, '0');
+        const quando = await NOKK.chiediTesto({
+          titolo: 'Quando',
+          testo: 'Data e ora (formato AAAA-MM-GG HH:MM):',
+          valore: yyyy + '-' + mm + '-' + dd + ' ' + hh + ':' + mi,
+          segnaposto: '2026-12-25 18:00',
+          etichettaOk: 'Salva'
+        });
+        if (quando === null || !quando.trim()) return;
+        const normalizzato = quando.trim().replace(' ', 'T');
+        const d = new Date(normalizzato);
+        if (isNaN(d.getTime())) { NOKK.avvisa('Data non valida.'); return; }
+        lista.push({ id: Date.now(), testo: testo.trim(), quando: d.toISOString(), fatto: false, notificato: false });
+        salva(lista);
+        disegna();
+        aggiornaBadge();
+        NOKK.avvisa('Promemoria aggiunto.');
+      }
+
+      radice.addEventListener('click', (ev) => {
+        const azione = ev.target.dataset.azione;
+        if (azione === 'aggiungi') { aggiungi(); return; }
+        if (azione === 'permesso') {
+          if (!('Notification' in window)) { NOKK.avvisa('Notifiche non supportate.'); return; }
+          Notification.requestPermission().then(p => {
+            NOKK.avvisa(p === 'granted' ? 'Notifiche abilitate.' : 'Notifiche non abilitate.');
+          });
+          return;
+        }
+        const i = Number(ev.target.dataset.i);
+        if (isNaN(i)) return;
+        if (azione === 'fatto') {
+          lista[i].fatto = !lista[i].fatto;
+          salva(lista);
+          disegna();
+          aggiornaBadge();
+        } else if (azione === 'elimina') {
+          lista.splice(i, 1);
+          salva(lista);
+          disegna();
+          aggiornaBadge();
+        }
+      });
+
+      function aggiornaBadge() {
+        const inScadenza = lista.some(p => !p.fatto && new Date(p.quando).getTime() <= Date.now() + 24 * 60 * 60 * 1000);
+        const icona = document.querySelector('.icona-scrivania[data-app="promemoria"]');
+        if (icona) icona.classList.toggle('ha-promemoria', inScadenza);
+        const badge = document.querySelector('.badge-promemoria');
+        if (badge) badge.hidden = !inScadenza;
+      }
+
+      // Controllo periodico delle notifiche
+      const timer = setInterval(() => {
+        const adesso = Date.now();
+        lista.forEach(p => {
+          if (p.fatto || p.notificato) return;
+          if (new Date(p.quando).getTime() <= adesso) {
+            p.notificato = true;
+            salva(lista);
+            if ('Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('Promemoria NOKK', { body: p.testo }); } catch (e) { /* ignora */ }
+            }
+          }
+          aggiornaBadge();
+        });
+      }, 30000);
+      win.onChiudi = () => clearInterval(timer);
+
+      disegna();
+      aggiornaBadge();
+    }
+  });
+
+  // ======================================================================
+  // CONVERTITORE — conversione di unità
+  // ======================================================================
+  const CONVERSIONI = {
+    lunghezza: {
+      etichetta: 'Lunghezza',
+      unita: {
+        mm: { nome: 'Millimetri (mm)', fattore: 0.001 },
+        cm: { nome: 'Centimetri (cm)', fattore: 0.01 },
+        m: { nome: 'Metri (m)', fattore: 1 },
+        km: { nome: 'Chilometri (km)', fattore: 1000 },
+        in: { nome: 'Pollici (in)', fattore: 0.0254 },
+        ft: { nome: 'Piedi (ft)', fattore: 0.3048 },
+        mi: { nome: 'Miglia (mi)', fattore: 1609.344 }
+      }
+    },
+    peso: {
+      etichetta: 'Peso',
+      unita: {
+        mg: { nome: 'Milligrammi (mg)', fattore: 0.000001 },
+        g: { nome: 'Grammi (g)', fattore: 0.001 },
+        kg: { nome: 'Chilogrammi (kg)', fattore: 1 },
+        t: { nome: 'Tonnellate (t)', fattore: 1000 },
+        oz: { nome: 'Once (oz)', fattore: 0.0283495 },
+        lb: { nome: 'Libbre (lb)', fattore: 0.453592 }
+      }
+    },
+    tempo: {
+      etichetta: 'Tempo',
+      unita: {
+        ms: { nome: 'Millisecondi (ms)', fattore: 0.001 },
+        s: { nome: 'Secondi (s)', fattore: 1 },
+        min: { nome: 'Minuti (min)', fattore: 60 },
+        h: { nome: 'Ore (h)', fattore: 3600 },
+        d: { nome: 'Giorni (d)', fattore: 86400 }
+      }
+    },
+    velocita: {
+      etichetta: 'Velocità',
+      unita: {
+        'm/s': { nome: 'Metri al secondo (m/s)', fattore: 1 },
+        'km/h': { nome: 'Chilometri all\'ora (km/h)', fattore: 0.2777778 },
+        mph: { nome: 'Miglia all\'ora (mph)', fattore: 0.44704 },
+        kn: { nome: 'Nodi (kn)', fattore: 0.514444 }
+      }
+    }
+  };
+  // temperatura gestita a parte
+
+  NOKK.registraApp({
+    id: 'convertitore',
+    nome: 'Convertitore',
+    descrizione: 'Conversione di unità di misura',
+    icona: 'convertitore',
+    colore: 'linear-gradient(135deg,#10b981,#3b82f6)',
+    larghezza: 400,
+    altezza: 420,
+    minLarghezza: 300,
+    minAltezza: 320,
+
+    avvia(win) {
+      win.titolo = 'Convertitore';
+      const s = win.stato;
+      if (!s.categoria) s.categoria = 'lunghezza';
+
+      win.contenuto.innerHTML =
+        '<div class="app app-convertitore">' +
+          '<div class="cv-riga">' +
+            '<label>Categoria</label>' +
+            '<select class="cv-cat"></select>' +
+          '</div>' +
+          '<div class="cv-riga">' +
+            '<label>Valore</label>' +
+            '<input type="number" class="cv-valore" step="any" value="1">' +
+          '</div>' +
+          '<div class="cv-riga">' +
+            '<label>Da</label>' +
+            '<select class="cv-da"></select>' +
+          '</div>' +
+          '<div class="cv-riga">' +
+            '<label>A</label>' +
+            '<select class="cv-a"></select>' +
+          '</div>' +
+          '<div class="cv-risultato"></div>' +
+        '</div>';
+
+      const radice = win.contenuto;
+      const elCat = radice.querySelector('.cv-cat');
+      const elDa = radice.querySelector('.cv-da');
+      const elA = radice.querySelector('.cv-a');
+      const elVal = radice.querySelector('.cv-valore');
+      const elRis = radice.querySelector('.cv-risultato');
+
+      function categorie() {
+        const lista = Object.keys(CONVERSIONI).map(k => ({ k: k, nome: CONVERSIONI[k].etichetta }));
+        lista.push({ k: 'temperatura', nome: 'Temperatura' });
+        return lista;
+      }
+
+      function unitaPer(cat) {
+        if (cat === 'temperatura') {
+          return { C: { nome: 'Celsius (°C)' }, F: { nome: 'Fahrenheit (°F)' }, K: { nome: 'Kelvin (K)' } };
+        }
+        return CONVERSIONI[cat].unita;
+      }
+
+      function converti(cat, da, a, valore) {
+        if (cat === 'temperatura') {
+          // porta a celsius
+          let c;
+          if (da === 'C') c = valore;
+          else if (da === 'F') c = (valore - 32) * 5 / 9;
+          else if (da === 'K') c = valore - 273.15;
+          if (a === 'C') return c;
+          if (a === 'F') return c * 9 / 5 + 32;
+          if (a === 'K') return c + 273.15;
+          return valore;
+        }
+        const fDa = CONVERSIONI[cat].unita[da].fattore;
+        const fA = CONVERSIONI[cat].unita[a].fattore;
+        return valore * fDa / fA;
+      }
+
+      function disegnaUnita() {
+        const u = unitaPer(s.categoria);
+        const chiavi = Object.keys(u);
+        elDa.innerHTML = chiavi.map(k => '<option value="' + k + '">' + NOKK.esc(u[k].nome) + '</option>').join('');
+        elA.innerHTML = chiavi.map(k => '<option value="' + k + '">' + NOKK.esc(u[k].nome) + '</option>').join('');
+        if (s.da && chiavi.includes(s.da)) elDa.value = s.da; else elDa.value = chiavi[0];
+        if (s.a && chiavi.includes(s.a)) elA.value = s.a; else elA.value = chiavi[chiavi.length > 1 ? 1 : 0];
+      }
+
+      function aggiorna() {
+        s.categoria = elCat.value;
+        s.da = elDa.value;
+        s.a = elA.value;
+        const v = parseFloat(elVal.value);
+        if (isNaN(v)) { elRis.textContent = '—'; return; }
+        const r = converti(s.categoria, s.da, s.a, v);
+        elRis.textContent = v + ' ' + s.da + ' = ' + r.toFixed(6).replace(/\.?0+$/, '') + ' ' + s.a;
+      }
+
+      elCat.innerHTML = categorie().map(c => '<option value="' + c.k + '">' + NOKK.esc(c.nome) + '</option>').join('');
+      elCat.value = s.categoria;
+      disegnaUnita();
+      elCat.addEventListener('change', () => { s.categoria = elCat.value; disegnaUnita(); aggiorna(); NOKK.salvaStato(); });
+      elDa.addEventListener('change', () => { aggiorna(); NOKK.salvaStato(); });
+      elA.addEventListener('change', () => { aggiorna(); NOKK.salvaStato(); });
+      elVal.addEventListener('input', () => { aggiorna(); NOKK.salvaStato(); });
+      aggiorna();
+    }
+  });
+
 })();
