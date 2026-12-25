@@ -32,6 +32,8 @@
     nota: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
     calcolatrice: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
     terminale: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15H17"/>',
+    codice: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
+    libro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     orologio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
     impostazioni: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>',
     generica: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -90,7 +92,17 @@
       },
       '/Note': { tipo: 'dir' },
       '/Scrivania': { tipo: 'dir' },
-      '/Immagini': { tipo: 'dir' }
+      '/Immagini': { tipo: 'dir' },
+      '/Script': { tipo: 'dir' },
+      '/Script/ciao.nokk': {
+        tipo: 'file',
+        contenuto: [
+          '# Ciao mondo: il tuo primo programma in NOKK Script',
+          '# Aprilo con NOKK Script (o dal File manager) e premi Esegui.',
+          '',
+          'scrivi "Ciao, mondo!"'
+        ].join('\n')
+      }
     };
   }
 
@@ -348,7 +360,8 @@
   const appRegistrate = new Map();
   const estensioni = new Map([
     ['txt', 'note'], ['md', 'note'], ['log', 'note'], ['json', 'note'],
-    ['js', 'note'], ['css', 'note'], ['html', 'note'], ['csv', 'note']
+    ['js', 'note'], ['css', 'note'], ['html', 'note'], ['csv', 'note'],
+    ['nokk', 'nokk-script']
   ]);
 
   NOKK.registraApp = function (def) {
