@@ -17,7 +17,7 @@ NOKK OS contiene:
 - **Terminale** con i comandi `aiuto`, `ls`, `cd`, `cat`, `mkdir`, `touch`, `rm`, `echo`, `clear`, `data` (e `pwd`).
 - **Orologio**: ora e data in grande.
 - **Impostazioni**: tema scuro o chiaro, cinque sfondi e un pulsante per reimpostare tutto.
-- **NOKK Script**: un piccolo linguaggio di programmazione in italiano, con la sua finestra per scrivere ed eseguire i programmi.
+- **NOKK Script**: un piccolo linguaggio di programmazione con le parole chiave in inglese, con la sua finestra per scrivere ed eseguire i programmi.
 - **Promemoria**: lista di promemoria con testo, data e ora, salvati nel file system; notifica del browser quando arriva l'ora.
 - **Convertitore**: conversione di unità (lunghezza, peso, temperatura, tempo, velocità).
 - **Calendario**: vista del mese con i giorni, oggi evidenziato e i giorni con eventi segnati; clic su un giorno per aggiungere, modificare o togliere eventi (testo e ora), tutto salvato nel file system (/Calendario/eventi.json); pulsante «Promemoria» su un evento per creare il promemoria nell'app Promemoria.
@@ -46,21 +46,21 @@ NOKK OS è anche una PWA: con il manifest e il service worker si può installare
 
 ## NOKK Script
 
-**NOKK Script** è un piccolo linguaggio di programmazione in italiano. Apri l'app **NOKK Script** dalla scrivania o dal menu Start: trovi già pronto un programma di esempio, premi **Esegui** (o `Ctrl+Invio`) e vedi il risultato nell'area **Output**.
+**NOKK Script** è un piccolo linguaggio di programmazione con le parole chiave in inglese. Apri l'app **NOKK Script** dalla scrivania o dal menu Start: trovi già pronto un programma di esempio, premi **Esegui** (o `Ctrl+Invio`) e vedi il risultato nell'area **Output**.
 
 ```nokk
 # Ciao mondo
-  make nome = "amico"
-  say "Ciao " + nome + "!"
+make name = "amico"
+say "Ciao " + name + "!"
 
-  loop 3 {
-    say "Ciao!"
-  }
-
-  task doppio(n) {
-  restituisci n * 2
+loop 3 {
+  say "Ciao!"
 }
-scrivi doppio(21)
+
+task double(n) {
+  give n * 2
+}
+say double(21)
 ```
 
 Cosa sa fare:
@@ -68,16 +68,16 @@ Cosa sa fare:
 | Comando | Esempio |
 | --- | --- |
 | Commenti | `# questo è un commento` |
-| Variabili | `variabile nome = 5`, poi `nome = nome + 1` |
-| Numeri, testi, booleani | `3.14`, `"ciao"`, `vero`, `falso` |
-| Liste | `variabile lista = [1, 2, 3]`, `lista[0]`, `aggiungi lista, 4`, `lunghezza(lista)` |
-| Stampare | `scrivi "Ciao"`, `scrivi nome` |
-| Operazioni | `+ - * / %`, confronti `== != < > <= >=`, `e`, `o`, `non` (il `+` unisce anche i testi) |
-| Condizioni | `se condizione { ... } altrimenti { ... }` (anche `altrimenti se`) |
-| Cicli | `ripeti 10 { ... }`, `finché condizione { ... }`, `interrompi` |
-| Funzioni | `funzione somma(a, b) { restituisci a + b }`, poi `somma(2, 3)` |
-| Input | `chiedi "Come ti chiami?"`: casella dedicata sotto l'output, la pagina non si blocca |
-| Funzioni già pronte | `lunghezza`, `numero`, `testo`, `casuale(min, max)` |
+| Variabili | `make name = 5`, poi `name = name + 1` |
+| Numeri, testi, booleani | `3.14`, `"ciao"`, `yes`, `no` |
+| Liste | `make list = [1, 2, 3]`, `list[0]`, `add list, 4`, `length(list)` |
+| Stampare | `say "Ciao"`, `say name` |
+| Operazioni | `+ - * / %`, confronti `== != < > <= >=`, `and`, `or`, `not` (il `+` unisce anche i testi) |
+| Condizioni | `when condizione { ... } otherwise { ... }` (anche `otherwise when`) |
+| Cicli | `loop 10 { ... }`, `while condizione { ... }`, `stop` |
+| Funzioni | `task sum(a, b) { give a + b }`, poi `sum(2, 3)` |
+| Input | `ask "Come ti chiami?"`: casella dedicata sotto l'output, la pagina non si blocca |
+| Funzioni già pronte | `length`, `count`, `number`, `text`, `random(min, max)` |
 
 - **Errori chiari**: se qualcosa non va, l'output mostra in rosso il messaggio in italiano con la riga e il pezzo di codice, per esempio `Riga 4: variabile "x" non definita`. Non compaiono mai errori JavaScript.
 - **Niente cicli infiniti**: un programma viene fermato dopo 100.000 passi o 2 secondi (con un messaggio chiaro) e puoi sempre fermarlo tu con **■ Ferma**. Il tempo di attesa di `chiedi` non conta.

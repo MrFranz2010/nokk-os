@@ -1,5 +1,5 @@
 /* NOKK OS — service worker */
-const CACHE_NAME = 'nokk-os-v2';
+const CACHE_NAME = 'nokk-os-v3';
 const ASSETS = [
   './',
   './index.html',
