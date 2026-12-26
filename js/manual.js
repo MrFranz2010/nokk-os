@@ -27,19 +27,19 @@
       {
         id: 'ciao',
         titolo: 'Ciao mondo',
-        testo: 'Il primo programma: <code>scrivi</code> mostra un testo nell\'output. I testi vanno tra virgolette doppie.',
+        testo: 'Il primo programma: <code>say</code> mostra un testo nell\'output. I testi vanno tra virgolette doppie.',
         esempio: 'ciao'
       },
       {
         id: 'conta',
         titolo: 'Contare fino a 10',
-        testo: 'Una <strong>variabile</strong> tiene un numero. <code>finché</code> ripete il blocco finché la condizione è vera e <code>n = n + 1</code> cambia il valore a ogni giro.',
+        testo: 'Una <strong>variabile</strong> tiene un numero. <code>while</code> ripete il blocco finché la condizione è vera e <code>n = n + 1</code> cambia il valore a ogni giro.',
         esempio: 'conta'
       },
       {
         id: 'indovina',
         titolo: 'Indovina il numero',
-        testo: 'Il computer sceglie un numero con <code>casuale(1, 10)</code>. <code>chiedi</code> fa una domanda e aspetta la risposta in una casella sotto l\'editor; <code>numero(risposta)</code> trasforma il testo in numero. <code>interrompi</code> esce dal ciclo quando indovini.',
+        testo: 'Il computer sceglie un numero con <code>random(1, 10)</code>. <code>ask</code> fa una domanda e aspetta la risposta in una casella sotto l\'editor; <code>number(risposta)</code> trasforma il testo in numero. <code>stop</code> esce dal ciclo quando indovini.',
         esempio: 'indovina',
         dopo: 'Dopo «Prova» rispondi nella casella che compare sotto l\'output di NOKK Script: scrivi un numero e premi Invia.'
       }
@@ -62,7 +62,7 @@
       },
       {
         id: 'variabili',
-        titolo: 'variabile nome = valore',
+        titolo: 'make nome = valore',
         testo: 'Crea una variabile. I valori possono essere numeri (<code>5</code>, <code>3.14</code>), testi tra virgolette (<code>"ciao"</code>) o <code>yes</code>/<code>no</code>. Per cambiare il valore di una variabile che esiste già si usa <code>nome = nuovoValore</code>. I nomi distinguono maiuscole e minuscole: <code>nome</code> e <code>Nome</code> sono diversi.',
         esempio: 'variabili'
       },
@@ -86,20 +86,20 @@
       },
       {
         id: 'logica',
-        titolo: 'e, o, non',
-        testo: '<code>e</code> è vero se sono veri tutti e due, <code>o</code> se almeno uno è vero, <code>non</code> rovescia vero e falso. Attenzione: <code>e</code> e <code>o</code> sono parole, non simboli.',
+        titolo: 'and, or, not',
+        testo: '<code>and</code> è vero se sono veri tutti e due, <code>or</code> se almeno uno è vero, <code>not</code> rovescia vero e falso. Attenzione: <code>and</code> e <code>or</code> sono parole, non simboli.',
         esempio: 'op-logici'
       },
       {
         id: 'testi',
         titolo: 'Testi',
-        testo: 'I testi si scrivono tra virgolette doppie e si uniscono con <code>+</code>. <code>lunghezza(testo)</code> dice quanti caratteri ha. Dentro le virgolette puoi scrivere <code>\\n</code> per andare a capo.',
+        testo: 'I testi si scrivono tra virgolette doppie e si uniscono con <code>+</code>. <code>length(text)</code> dice quanti caratteri ha. Dentro le virgolette puoi scrivere <code>\\n</code> per andare a capo.',
         esempio: 'testi'
       },
       {
         id: 'se',
         titolo: 'when ... otherwise',
-        testo: 'Esegue il blocco se la condizione è vera, altrimenti esegue l\'altro blocco (se c\'è). Con <code>altrimenti se</code> puoi aggiungere altre condizioni. Le graffe <code>{ }</code> sono obbligatorie.',
+        testo: 'Esegue il blocco se la condizione è vera, altrimenti esegue l\'altro blocco (se c\'è). Con <code>otherwise when</code> puoi aggiungere altre condizioni. Le graffe <code>{ }</code> sono obbligatorie.',
         esempio: 'se'
       },
       {
@@ -111,44 +111,44 @@
       {
         id: 'finche',
         titolo: 'while condizione { ... }',
-        testo: 'Ripete il blocco finché la condizione è vera. Si può scrivere anche <code>finche</code>, senza accento. La condizione si controlla all\'inizio di ogni giro; per fermare un ciclo infinito vedi «Errori e limiti».',
+        testo: 'Ripete il blocco finché la condizione è vera. Si può scrivere anche <code>finché</code> o <code>finche</code>, come alias italiani. La condizione si controlla all\'inizio di ogni giro; per fermare un ciclo infinito vedi «Errori e limiti».',
         esempio: 'finche'
       },
       {
         id: 'interrompi',
-        titolo: 'interrompi',
-        testo: 'Esce subito dal ciclo più vicino, come un «basta così». Si usa dentro <code>ripeti</code> o <code>finché</code>, spesso dentro un <code>se</code>.',
+        titolo: 'stop',
+        testo: 'Esce subito dal ciclo più vicino, come un «basta così». Si usa dentro <code>loop</code> o <code>while</code>, spesso dentro un <code>when</code>.',
         esempio: 'interrompi'
       },
       {
         id: 'funzione',
         titolo: 'task nome(a, b) { ... }',
-        testo: 'Definisce una funzione: un pezzo di programma con un nome, da chiamare quando serve, per esempio <code>somma(2, 3)</code>. <code>restituisci</code> manda indietro un valore e chiude la funzione; senza <code>restituisci</code> la funzione dà <code>nullo</code>. Una funzione può chiamare se stessa (ricorsione), per esempio per calcolare il fattoriale.',
+        testo: 'Definisce una funzione: un pezzo di programma con un nome, da chiamare quando serve, per esempio <code>somma(2, 3)</code>. <code>give</code> manda indietro un valore e chiude la funzione; senza <code>give</code> la funzione dà <code>null</code>. Una funzione può chiamare se stessa (ricorsione), per esempio per calcolare il fattoriale.',
         esempio: 'funzione'
       },
       {
         id: 'liste',
         titolo: 'Liste: [1, 2, 3]',
-        testo: 'Una lista contiene più valori in ordine. Si legge con <code>lista[0]</code> (il primo elemento ha indice 0) e si cambia con <code>lista[0] = 9</code>. <code>lunghezza(lista)</code> dice quanti elementi ci sono.',
+        testo: 'Una lista contiene più valori in ordine. Si legge con <code>lista[0]</code> (il primo elemento ha indice 0) e si cambia con <code>lista[0] = 9</code>. <code>length(lista)</code> dice quanti elementi ci sono.',
         esempio: 'liste-base'
       },
       {
         id: 'aggiungi',
         titolo: 'add lista, valore',
-        testo: 'Aggiunge un valore in fondo alla lista. Con <code>lunghezza</code> e l\'indice puoi scorrere tutti gli elementi; anche le liste possono stare dentro altre liste.',
+        testo: 'Aggiunge un valore in fondo alla lista. Con <code>length</code> e l\'indice puoi scorrere tutti gli elementi; anche le liste possono stare dentro altre liste.',
         esempio: 'aggiungi'
       },
       {
         id: 'chiedi',
         titolo: 'ask "domanda"',
-        testo: 'Mostra la domanda e aspetta la risposta in una casella sotto l\'editor: la pagina non si blocca. Il risultato è un testo; usa <code>numero(risposta)</code> per ottenere un numero. Se premi Annulla, il programma si ferma.',
+        testo: 'Mostra la domanda e aspetta la risposta in una casella sotto l\'editor: la pagina non si blocca. Il risultato è un testo; usa <code>number(risposta)</code> per ottenere un numero. Se premi Annulla, il programma si ferma.',
         esempio: 'chiedi',
         dopo: 'Rispondi nella casella sotto l\'output di NOKK Script e premi Invia.'
       },
       {
         id: 'funzioni-base',
         titolo: 'Funzioni già pronte',
-        testo: '<code>lunghezza(valore)</code>: quanti elementi ha una lista o quanti caratteri ha un testo.<br><code>numero(testo)</code>: trasforma un testo in numero.<br><code>testo(valore)</code>: trasforma un numero o un booleano in testo.<br><code>casuale(min, max)</code>: un numero intero a caso tra min e max, compresi.',
+        testo: '<code>length(valore)</code>: quanti elementi ha una lista o quanti caratteri ha un testo.<br><code>number(text)</code>: trasforma un testo in numero.<br><code>text(valore)</code>: trasforma un numero o un booleano in testo.<br><code>random(min, max)</code>: un numero intero a caso tra min e max, compresi.',
         esempio: 'numero-testo'
       }
     ]
@@ -165,52 +165,52 @@
       {
         id: 'err-variabile',
         titolo: 'Variabile non definita',
-        testo: 'Se usi una variabile prima di crearla, o sbagli il nome, l\'errore dice la riga esatta. Per creare una variabile si scrive <code>variabile nome = valore</code>.',
+        testo: 'Se usi una variabile prima di crearla, o sbagli il nome, l\'errore dice la riga esatta. Per creare una variabile si scrive <code>make nome = valore</code>.',
         prova: true,
-        codice: `variabile nome = "NOKK"
-scrivi nome
-scrivi età`
+        codice: `make nome = "NOKK"
+say nome
+say età`
       },
       {
         id: 'err-zero',
         titolo: 'Divisione per zero',
         testo: 'Dividere per zero non si può: il programma si ferma e ti dice dove.',
         prova: true,
-        codice: `variabile a = 10
-variabile b = 0
-scrivi a / b`
+        codice: `make a = 10
+make b = 0
+say a / b`
       },
       {
         id: 'err-indice',
         titolo: 'Indice fuori dalla lista',
         testo: 'Gli indici partono da 0: una lista di 3 elementi ha indici 0, 1 e 2.',
         prova: true,
-        codice: `variabile lista = [1, 2, 3]
-scrivi lista[5]`
+        codice: `make lista = [1, 2, 3]
+say lista[5]`
       },
       {
         id: 'err-graffa',
         titolo: 'Parentesi graffa mancante',
         testo: 'Ogni <code>{</code> deve avere il suo <code>}</code>. L\'errore indica dove manca.',
         prova: true,
-        codice: `se vero {
-  scrivi "ciao"`
+        codice: `when yes {
+  say "ciao"`
       },
       {
         id: 'err-testo',
         titolo: 'Testo non chiuso',
         testo: 'Un testo deve cominciare e finire con le virgolette doppie.',
         prova: true,
-        codice: `scrivi "ciao`
+        codice: `say "ciao`
       },
       {
         id: 'limiti',
         titolo: 'Cicli infiniti e pulsante Ferma',
-        testo: 'Un programma non può andare avanti per sempre: se supera <strong>100.000 passi</strong> o <strong>2 secondi</strong>, NOKK Script lo ferma e scrive «programma fermato: ... forse c\'è un ciclo infinito». Puoi anche fermarlo tu con il pulsante <strong>■ Ferma</strong> della finestra NOKK Script. Il tempo di attesa di <code>chiedi</code> non conta.',
+        testo: 'Un programma non può andare avanti per sempre: se supera <strong>100.000 passi</strong> o <strong>2 secondi</strong>, NOKK Script lo ferma e scrive «programma fermato: ... forse c\'è un ciclo infinito». Puoi anche fermarlo tu con il pulsante <strong>■ Ferma</strong> della finestra NOKK Script. Il tempo di attesa di <code>ask</code> non conta.',
         prova: true,
         dopo: 'Premi Prova: dopo circa 2 secondi il programma viene fermato e l\'errore compare in rosso nell\'output.',
-        codice: `variabile n = 0
-finché vero {
+        codice: `make n = 0
+while yes {
   n = n + 1
 }`
       }
@@ -287,7 +287,7 @@ finché vero {
           '<div class="man-pagina">' +
             '<header class="man-testata">' +
               '<h1>Manuale di NOKK Script</h1>' +
-              '<p>NOKK Script è un piccolo linguaggio di programmazione in italiano. Scrivi i programmi nella finestra <strong>NOKK Script</strong> e premi <strong>Esegui</strong> (o Ctrl+Invio): tutto gira nel tuo browser, senza server.</p>' +
+              '<p>NOKK Script è un piccolo linguaggio di programmazione con comandi in inglese. Scrivi i programmi nella finestra <strong>NOKK Script</strong> e premi <strong>Esegui</strong> (o Ctrl+Invio): tutto gira nel tuo browser, senza server.</p>' +
               '<button type="button" class="bottone primario" data-azione="apri-script">Apri NOKK Script</button>' +
             '</header>' +
             pagineHtml +

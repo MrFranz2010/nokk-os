@@ -100,8 +100,8 @@
       '/Script/ciao.nokk': {
         tipo: 'file',
         contenuto: [
-          '# Ciao mondo: il tuo primo programma in NOKK Script',
-          '# Aprilo con NOKK Script (o dal File manager) e premi Esegui.',
+          '# Hello world: your first NOKK Script program',
+          '# Open it with NOKK Script (or from the File manager) and press Esegui.',
           '',
           'say "Ciao, mondo!"'
         ].join('\n')

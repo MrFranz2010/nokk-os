@@ -1,9 +1,10 @@
 /* ==========================================================================
    NOKK Script — linguaggio e interprete
    Funziona nel browser (window.NOKK.nokk) e in Node (require per i test).
-   Il linguaggio è in italiano e semplice:
-     variabile, assegnazione, scrivi, chiedi, liste, se/altrimenti,
-     ripeti, finché, interrompi, funzione/restituisci, operatori, commenti #.
+   Il linguaggio ha le parole chiave in inglese:
+     make, assegnazione, say, ask, liste, when/otherwise,
+     loop, while, stop, task/give, operatori, commenti #.
+   I nomi italiani (variabile, scrivi, se, finché, ...) restano come alias.
    Gli errori sono sempre in italiano e indicano la riga:
      «Riga 4: variabile "x" non definita»
    ========================================================================== */
@@ -35,12 +36,12 @@
   // l'italiano.
   const PAROLE = new Set([
     'make', 'when', 'otherwise', 'loop', 'while', 'task',
-    'give', 'interrompi', 'yes', 'no', 'and', 'or', 'not',
+    'give', 'stop', 'yes', 'no', 'and', 'or', 'not',
     'add', 'say', 'ask'
   ]);
   const ALIAS = {
     // italiano -> inglese
-    'variabile': 'make', 'se': 'when', 'altrimenti': 'otherwise',
+    'variabile': 'make', 'se': 'when', 'altrimenti': 'otherwise', 'interrompi': 'stop',
     'ripeti': 'loop', 'finché': 'while', 'finche': 'while', 'funzione': 'task',
     'restituisci': 'give', 'aggiungi': 'add', 'scrivi': 'say', 'chiedi': 'ask',
     'vero': 'yes', 'falso': 'no', 'e': 'and', 'o': 'or', 'non': 'not',
@@ -252,7 +253,7 @@
             }
             return { tipo: 'restituisci', valore: espressione(), riga: t.riga };
           }
-          case 'interrompi':
+          case 'stop':
             avanza();
             return { tipo: 'interrompi', riga: t.riga };
           default:
@@ -534,14 +535,6 @@
 
   // ---------- Funzioni già pronte ----------
   const FUNZIONI_BASE = {
-    lunghezza: {
-      nome: 'lunghezza',
-      chiama(args, riga) {
-        const v = args[0];
-        if (Array.isArray(v) || typeof v === 'string') return v.length;
-        throw new ErroreNokk(riga, 'lunghezza vuole una lista o un testo');
-      }
-    },
     count: {
       nome: 'count',
       chiama(args, riga) {
@@ -550,8 +543,8 @@
         throw new ErroreNokk(riga, 'count vuole una lista o un testo');
       }
     },
-    numero: {
-      nome: 'numero',
+    number: {
+      nome: 'number',
       chiama(args, riga) {
         const v = args[0];
         if (typeof v === 'number') return v;
@@ -559,20 +552,20 @@
           const n = Number(v.trim().replace(',', '.'));
           if (v.trim() !== '' && isFinite(n)) return n;
         }
-        throw new ErroreNokk(riga, 'numero(' + (typeof v === 'string' ? '"' + v + '"' : inTesto(v)) + ') non è un numero valido');
+        throw new ErroreNokk(riga, 'number(' + (typeof v === 'string' ? '"' + v + '"' : inTesto(v)) + ') non è un numero valido');
       }
     },
-    testo: {
-      nome: 'testo',
+    text: {
+      nome: 'text',
       chiama(args) { return inTesto(args[0]); }
     },
-    casuale: {
-      nome: 'casuale',
+    random: {
+      nome: 'random',
       chiama(args, riga) {
         const a = args[0];
         const b = args[1];
         if (typeof a !== 'number' || typeof b !== 'number') {
-          throw new ErroreNokk(riga, 'casuale vuole due numeri, per esempio: casuale(1, 10)');
+          throw new ErroreNokk(riga, 'random vuole due numeri, per esempio: random(1, 10)');
         }
         const min = Math.ceil(Math.min(a, b));
         const max = Math.floor(Math.max(a, b));
@@ -580,6 +573,13 @@
       }
     }
   };
+
+  // Nomi italiani delle funzioni già pronte: restano validi come alias.
+  FUNZIONI_BASE.length = FUNZIONI_BASE.count;
+  FUNZIONI_BASE.lunghezza = FUNZIONI_BASE.count;
+  FUNZIONI_BASE.numero = FUNZIONI_BASE.number;
+  FUNZIONI_BASE.testo = FUNZIONI_BASE.text;
+  FUNZIONI_BASE.casuale = FUNZIONI_BASE.random;
 
   // ---------- Esecuzione ----------
   // Restituisce una Promise con:
@@ -671,7 +671,7 @@
 
     function scriviVariabile(nome, valore, riga) {
       const q = cerca(nome);
-      if (!q) throw new ErroreNokk(riga, 'variabile "' + nome + '" non definita (per crearla usa: variabile ' + nome + ' = ...)');
+      if (!q) throw new ErroreNokk(riga, 'variabile "' + nome + '" non definita (per crearla usa: make ' + nome + ' = ...)');
       q.variabili.set(nome, valore);
     }
 
@@ -846,7 +846,7 @@
           return;
         }
         case 'interrompi':
-          if (quadro.cicli <= 0) throw new ErroreNokk(nodo.riga, 'interrompi si può usare solo dentro un ciclo');
+          if (quadro.cicli <= 0) throw new ErroreNokk(nodo.riga, 'stop si può usare solo dentro un ciclo');
           throw new SegnaleInterrompi();
         case 'funzione':
           quadro.variabili.set(nodo.nome, { tipo: 'funzione', nome: nodo.nome, parametri: nodo.parametri, corpo: nodo.corpo, quadro: quadro });
@@ -875,7 +875,7 @@
       if (errore instanceof SegnaleFermato) return risultato({ fermato: true });
       if (errore instanceof ErroreNokk) return risultato({ errore: creaErrore(errore) });
       if (errore instanceof SegnaleInterrompi) {
-        return risultato({ errore: creaErrore(new ErroreNokk(1, 'interrompi si può usare solo dentro un ciclo')) });
+        return risultato({ errore: creaErrore(new ErroreNokk(1, 'stop si può usare solo dentro un ciclo')) });
       }
       if (errore instanceof SegnaleRestituisci) {
         return risultato({ errore: creaErrore(new ErroreNokk(1, 'restituisci si può usare solo dentro una funzione')) });
@@ -893,31 +893,31 @@
       id: 'benvenuto',
       titolo: 'Benvenuto',
       descrizione: 'Un programma di esempio con variabili, liste, cicli e funzioni',
-      codice: `# Benvenuto in NOKK Script!
-# Premi Esegui (o Ctrl+Invio) per far girare il programma.
+      codice: `# Welcome to NOKK Script!
+# Press Esegui (or Ctrl+Invio) to run the program.
 
-variabile nome = "amico"
-scrivi "Ciao " + nome + "!"
+make name = "amico"
+say "Ciao " + name + "!"
 
-# Una lista e un ciclo
-variabile numeri = [3, 7, 2, 10]
-variabile i = 0
-variabile totale = 0
-finché i < lunghezza(numeri) {
-  totale = totale + numeri[i]
+# A list and a loop
+make numbers = [3, 7, 2, 10]
+make i = 0
+make total = 0
+while i < length(numbers) {
+  total = total + numbers[i]
   i = i + 1
 }
-scrivi "La somma di " + testo(numeri) + " è " + totale
+say "La somma di " + text(numbers) + " è " + total
 
-# Una funzione
-funzione doppio(n) {
-  restituisci n * 2
+# A task
+task double(n) {
+  give n * 2
 }
 
-se totale > 20 {
-  scrivi "Totale grande: il doppio è " + doppio(totale)
-} altrimenti {
-  scrivi "Totale piccolo: il doppio è " + doppio(totale)
+when total > 20 {
+  say "Totale grande: il doppio è " + double(total)
+} otherwise {
+  say "Totale piccolo: il doppio è " + double(total)
 }
 `
     },
@@ -925,45 +925,45 @@ se totale > 20 {
       id: 'ciao',
       titolo: 'Ciao mondo',
       descrizione: 'Il primo programma: un saluto',
-      codice: `# Il primo programma: scrivi un saluto
-scrivi "Ciao, mondo!"
+      codice: `# The first program: print a greeting
+say "Ciao, mondo!"
 `
     },
     {
       id: 'conta',
       titolo: 'Contare fino a 10',
       descrizione: 'Un ciclo finché che conta da 1 a 10',
-      codice: `# Conta da 1 a 10 con un ciclo finché
-variabile n = 1
-finché n <= 10 {
-  scrivi n
+      codice: `# Count from 1 to 10 with a while loop
+make n = 1
+while n <= 10 {
+  say n
   n = n + 1
 }
-scrivi "Fine!"
+say "Fine!"
 `
     },
     {
       id: 'indovina',
       titolo: 'Indovina il numero',
       descrizione: 'Il computer pensa a un numero da 1 a 10: indovinalo',
-      codice: `# Indovina il numero: il computer ne sceglie uno da 1 a 10
-variabile segreto = casuale(1, 10)
-variabile tentativi = 0
-variabile risposta = ""
-variabile scelta = 0
+      codice: `# Guess the number: the computer picks one from 1 to 10
+make segreto = random(1, 10)
+make tentativi = 0
+make risposta = ""
+make scelta = 0
 
-finché vero {
-  risposta = chiedi "Indovina il numero da 1 a 10:"
-  scelta = numero(risposta)
+while yes {
+  risposta = ask "Indovina il numero da 1 a 10:"
+  scelta = number(risposta)
   tentativi = tentativi + 1
 
-  se scelta == segreto {
-    scrivi "Bravo! Hai indovinato in " + tentativi + " tentativi."
-    interrompi
-  } altrimenti se scelta < segreto {
-    scrivi "Troppo basso, riprova."
-  } altrimenti {
-    scrivi "Troppo alto, riprova."
+  when scelta == segreto {
+    say "Bravo! Hai indovinato in " + tentativi + " tentativi."
+    stop
+  } otherwise when scelta < segreto {
+    say "Troppo basso, riprova."
+  } otherwise {
+    say "Troppo alto, riprova."
   }
 }
 `
@@ -972,11 +972,11 @@ finché vero {
       id: 'tabellina',
       titolo: 'Tabellina del 7',
       descrizione: 'Un ciclo ripeti che scrive la tabellina del 7',
-      codice: `# La tabellina del 7 con il ciclo ripeti
-variabile n = 7
-variabile i = 1
-ripeti 10 {
-  scrivi n + " x " + i + " = " + (n * i)
+      codice: `# The 7 times table with a loop
+make n = 7
+make i = 1
+loop 10 {
+  say n + " x " + i + " = " + (n * i)
   i = i + 1
 }
 `
@@ -985,257 +985,257 @@ ripeti 10 {
       id: 'liste',
       titolo: 'Liste',
       descrizione: 'Creare una lista, aggiungere elementi, leggerli e contarla',
-      codice: `# Le liste: crea, aggiungi, leggi, conta
-variabile frutta = ["mela", "banana"]
-aggiungi frutta, "ciliegia"
-aggiungi frutta, "kiwi"
+      codice: `# Lists: make, add, read, count
+make frutta = ["mela", "banana"]
+add frutta, "ciliegia"
+add frutta, "kiwi"
 
-scrivi "La lista ha " + lunghezza(frutta) + " elementi"
-scrivi "Il primo è " + frutta[0]
-scrivi "L'ultimo è " + frutta[lunghezza(frutta) - 1]
+say "La lista ha " + length(frutta) + " elementi"
+say "Il primo è " + frutta[0]
+say "L'ultimo è " + frutta[length(frutta) - 1]
 
-variabile i = 0
-finché i < lunghezza(frutta) {
-  scrivi (i + 1) + ". " + frutta[i]
+make i = 0
+while i < length(frutta) {
+  say (i + 1) + ". " + frutta[i]
   i = i + 1
 }
 
 frutta[0] = "fragola"
-scrivi "Ora il primo è " + frutta[0]
+say "Ora il primo è " + frutta[0]
 `
     },
     {
       id: 'condizioni',
       titolo: 'Condizioni',
-      descrizione: 'se, altrimenti, e, o, non',
-      codice: `# Condizioni: se, altrimenti, e, o, non
-variabile età = 15
-se età >= 18 {
-  scrivi "Sei maggiorenne"
-} altrimenti {
-  scrivi "Sei minorenne"
+      descrizione: 'when, otherwise, and, or, not',
+      codice: `# Conditions: when, otherwise, and, or, not
+make età = 15
+when età >= 18 {
+  say "Sei maggiorenne"
+} otherwise {
+  say "Sei minorenne"
 }
 
-variabile piove = falso
-variabile ombrello = vero
-se piove e non ombrello {
-  scrivi "Resto a casa"
-} altrimenti se piove o ombrello {
-  scrivi "Esco preparato"
-} altrimenti {
-  scrivi "Esco tranquillo"
+make piove = no
+make ombrello = yes
+when piove and not ombrello {
+  say "Resto a casa"
+} otherwise when piove or ombrello {
+  say "Esco preparato"
+} otherwise {
+  say "Esco tranquillo"
 }
 `
     },
     {
       id: 'funzioni',
       titolo: 'Funzioni',
-      descrizione: 'Funzioni con parametri e restituisci, anche ricorsive',
-      codice: `# Funzioni: parametri e restituisci
-funzione somma(a, b) {
-  restituisci a + b
+      descrizione: 'Funzioni con parametri e give, anche ricorsive',
+      codice: `# Tasks: parameters and give
+task somma(a, b) {
+  give a + b
 }
 
-funzione saluta(nome) {
-  restituisci "Ciao, " + nome + "!"
+task saluta(nome) {
+  give "Ciao, " + nome + "!"
 }
 
-funzione fattoriale(n) {
-  se n <= 1 {
-    restituisci 1
+task fattoriale(n) {
+  when n <= 1 {
+    give 1
   }
-  restituisci n * fattoriale(n - 1)
+  give n * fattoriale(n - 1)
 }
 
-scrivi somma(2, 3)
-scrivi saluta("NOKK")
-scrivi "5! = " + fattoriale(5)
+say somma(2, 3)
+say saluta("NOKK")
+say "5! = " + fattoriale(5)
 `
     },
     {
       id: 'media',
       titolo: 'Media dei voti',
       descrizione: 'Una funzione che calcola la media di una lista di numeri',
-      codice: `# Calcola la media di una lista di numeri
-funzione media(numeri) {
-  variabile somma = 0
-  variabile i = 0
-  finché i < lunghezza(numeri) {
+      codice: `# Compute the average of a list of numbers
+task media(numeri) {
+  make somma = 0
+  make i = 0
+  while i < length(numeri) {
     somma = somma + numeri[i]
     i = i + 1
   }
-  restituisci somma / lunghezza(numeri)
+  give somma / length(numeri)
 }
 
-variabile voti = [6, 8, 7, 9, 5]
-scrivi "La media è " + media(voti)
+make voti = [6, 8, 7, 9, 5]
+say "La media è " + media(voti)
 `
     },
     {
       id: 'variabili',
       titolo: 'Variabili',
       descrizione: 'Numeri, testi e vero/falso',
-      codice: `variabile nome = "NOKK"
-variabile anno = 2026
-variabile attivo = vero
-scrivi nome
-scrivi anno
-scrivi attivo
+      codice: `make nome = "NOKK"
+make anno = 2026
+make attivo = yes
+say nome
+say anno
+say attivo
 anno = anno + 1
-scrivi anno`
+say anno`
     },
     {
       id: 'commenti',
       titolo: 'Commenti',
       descrizione: 'I commenti iniziano con # e non vengono eseguiti',
-      codice: `# Questo è un commento: il computer lo ignora
-scrivi "I commenti non vengono eseguiti" # anche questo è un commento`
+      codice: `# This is a comment: the computer ignores it
+say "I commenti non vengono eseguiti" # this is a comment too`
     },
     {
       id: 'op-numeri',
       titolo: 'Operazioni con i numeri',
       descrizione: '+ - * / %',
-      codice: `scrivi 7 + 3
-scrivi 7 - 3
-scrivi 7 * 3
-scrivi 7 / 2
-scrivi 7 % 3
-scrivi 2 + 3 * 4
-scrivi (2 + 3) * 4`
+      codice: `say 7 + 3
+say 7 - 3
+say 7 * 3
+say 7 / 2
+say 7 % 3
+say 2 + 3 * 4
+say (2 + 3) * 4`
     },
     {
       id: 'op-confronti',
       titolo: 'Confronti',
       descrizione: '== != < > <= >=',
-      codice: `scrivi 5 == 5
-scrivi 5 != 3
-scrivi 5 < 3
-scrivi 5 > 3
-scrivi 5 <= 5
-scrivi 5 >= 6`
+      codice: `say 5 == 5
+say 5 != 3
+say 5 < 3
+say 5 > 3
+say 5 <= 5
+say 5 >= 6`
     },
     {
       id: 'op-logici',
-      titolo: 'e, o, non',
+      titolo: 'and, or, not',
       descrizione: 'Operatori logici su vero e falso',
-      codice: `scrivi vero e falso
-scrivi vero o falso
-scrivi non vero
-scrivi 3 > 2 e 1 < 2`
+      codice: `say yes and no
+say yes or no
+say not yes
+say 3 > 2 and 1 < 2`
     },
     {
       id: 'numero-testo',
       titolo: 'Numeri e testi',
-      descrizione: 'numero(), testo() e casuale()',
-      codice: `scrivi numero("42") + 1
-scrivi testo(42) + "!"
-scrivi "Ho " + 3 + " mele"
-scrivi casuale(1, 6)`
+      descrizione: 'number(), text() e random()',
+      codice: `say number("42") + 1
+say text(42) + "!"
+say "Ho " + 3 + " mele"
+say random(1, 6)`
     },
     {
       id: 'se',
-      titolo: 'se / altrimenti',
+      titolo: 'when / otherwise',
       descrizione: 'Scegliere cosa fare in base a una condizione',
-      codice: `variabile voto = 7
-se voto >= 6 {
-  scrivi "Promosso"
-} altrimenti {
-  scrivi "Bocciato"
+      codice: `make voto = 7
+when voto >= 6 {
+  say "Promosso"
+} otherwise {
+  say "Bocciato"
 }`
     },
     {
       id: 'ripeti',
-      titolo: 'ripeti',
+      titolo: 'loop',
       descrizione: 'Ripetere un blocco un numero fisso di volte',
-      codice: `ripeti 3 {
-  scrivi "Ciao!"
+      codice: `loop 3 {
+  say "Ciao!"
 }`
     },
     {
       id: 'finche',
-      titolo: 'finché',
+      titolo: 'while',
       descrizione: 'Ripetere finché una condizione è vera',
-      codice: `variabile n = 3
-finché n > 0 {
-  scrivi n
+      codice: `make n = 3
+while n > 0 {
+  say n
   n = n - 1
 }
-scrivi "Partenza!"`
+say "Partenza!"`
     },
     {
       id: 'interrompi',
-      titolo: 'interrompi',
+      titolo: 'stop',
       descrizione: 'Uscire subito da un ciclo',
-      codice: `variabile n = 0
-finché vero {
+      codice: `make n = 0
+while yes {
   n = n + 1
-  se n == 4 {
-    interrompi
+  when n == 4 {
+    stop
   }
 }
-scrivi "Mi sono fermato a " + n`
+say "Mi sono fermato a " + n`
     },
     {
       id: 'funzione',
-      titolo: 'funzione',
+      titolo: 'task',
       descrizione: 'Definire e chiamare una funzione',
-      codice: `funzione somma(a, b) {
-  restituisci a + b
+      codice: `task somma(a, b) {
+  give a + b
 }
-scrivi somma(2, 3)`
+say somma(2, 3)`
     },
     {
       id: 'liste-base',
       titolo: 'Liste: base',
       descrizione: 'Creare una lista, leggerla, aggiungere e contare',
       nascosto: true,
-      codice: `variabile lista = [1, 2, 3]
-aggiungi lista, 4
-scrivi lista
-scrivi lista[0]
-scrivi lunghezza(lista)`
+      codice: `make lista = [1, 2, 3]
+add lista, 4
+say lista
+say lista[0]
+say length(lista)`
     },
     {
       id: 'scrivi',
-      titolo: 'scrivi',
+      titolo: 'say',
       descrizione: 'Stampare testi, numeri e variabili',
       nascosto: true,
-      codice: `variabile nome = "Lucia"
-scrivi "Ciao"
-scrivi nome
-scrivi "Ciao " + nome
-scrivi "Ho " + 3 + " mele"`
+      codice: `make nome = "Lucia"
+say "Ciao"
+say nome
+say "Ciao " + nome
+say "Ho " + 3 + " mele"`
     },
     {
       id: 'testi',
       titolo: 'Testi',
       descrizione: 'Concatenazione e lunghezza di un testo',
       nascosto: true,
-      codice: `variabile saluto = "Ciao"
-variabile nome = "NOKK"
-scrivi saluto + ", " + nome + "!"
-scrivi "La lunghezza di saluto è " + lunghezza(saluto)
-scrivi "Prima riga\\nSeconda riga"`
+      codice: `make saluto = "Ciao"
+make nome = "NOKK"
+say saluto + ", " + nome + "!"
+say "La lunghezza di saluto è " + length(saluto)
+say "Prima riga\\nSeconda riga"`
     },
     {
       id: 'aggiungi',
-      titolo: 'aggiungi',
+      titolo: 'add',
       descrizione: 'Aggiungere elementi a una lista',
       nascosto: true,
-      codice: `variabile frutta = ["mela", "banana"]
-aggiungi frutta, "ciliegia"
-scrivi frutta
-scrivi lunghezza(frutta)
-scrivi frutta[2]
+      codice: `make frutta = ["mela", "banana"]
+add frutta, "ciliegia"
+say frutta
+say length(frutta)
+say frutta[2]
 frutta[2] = "arancia"
-scrivi frutta[2]`
+say frutta[2]`
     },
     {
       id: 'chiedi',
-      titolo: 'chiedi',
+      titolo: 'ask',
       descrizione: 'Fare una domanda e usare la risposta',
-      codice: `variabile nome = chiedi "Come ti chiami?"
-scrivi "Ciao " + nome + "!"`
+      codice: `make nome = ask "Come ti chiami?"
+say "Ciao " + nome + "!"`
     }
   ];
 
