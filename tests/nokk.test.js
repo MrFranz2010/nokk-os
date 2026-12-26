@@ -230,7 +230,7 @@
     uguali('x = x + 1', e.frammento);
     // Assegnare a una variabile mai creata, con un valore valido a destra
     const e2 = await erroreDi('variabile y = 2\nx = y');
-    uguali('Riga 2: variabile "x" non definita (per crearla usa: variabile x = ...)', e2.testo);
+    uguali('Riga 2: variabile "x" non definita (per crearla usa: make x = ...)', e2.testo);
     // Anche i nomi delle liste non definite danno lo stesso messaggio
     contiene((await erroreDi('aggiungi l, 1')).testo, 'Riga 1: variabile "l" non definita');
   });
@@ -276,7 +276,7 @@
   });
 
   test('errori: interrompi e restituisci fuori posto', async () => {
-    contiene((await erroreDi('interrompi')).messaggio, 'interrompi si può usare solo dentro un ciclo');
+    contiene((await erroreDi('interrompi')).messaggio, 'stop si può usare solo dentro un ciclo');
     contiene((await erroreDi('restituisci 5')).messaggio, 'restituisci si può usare solo dentro una funzione');
   });
 
@@ -376,7 +376,7 @@
 
   test('funzioni base: numero() su un testo non valido', async () => {
     const e = await erroreDi('scrivi numero("abc")');
-    contiene(e.messaggio, 'numero("abc") non è un numero valido');
+    contiene(e.messaggio, 'number("abc") non è un numero valido');
   });
 
   test('funzioni base: casuale tra due numeri', async () => {
@@ -432,6 +432,31 @@
     const ultima = indovina[indovina.length - 1];
     contiene(ultima, 'Hai indovinato in ', 'ultima riga di indovina');
     vero(indovina[0] === 'Troppo basso, riprova.' || indovina[0].indexOf('Hai indovinato in 1 tentativi.') !== -1, 'output di indovina inatteso: ' + indovina[0]);
+  });
+
+  // ---------- Parole chiave in inglese e alias italiani ----------
+  test('inglese: make, say, when, otherwise, loop, while, task, give, stop', async () => {
+    const codice = 'make total = 0\nloop 3 {\n  total = total + 1\n}\nsay total\n'
+      + 'task double(n) {\n  give n * 2\n}\nsay double(4)\n'
+      + 'when total > 2 {\n  say "grande"\n} otherwise {\n  say "piccolo"\n}\n'
+      + 'make i = 0\nwhile yes {\n  i = i + 1\n  when i == 2 {\n    stop\n  }\n}\nsay i';
+    uguali(['3', '8', 'grande', '2'], await uscitaDi(codice));
+  });
+
+  test('inglese: funzioni length, number, text, random', async () => {
+    uguali(['3', '42', 'x', 'ok'], await uscitaDi('say length([1, 2, 3])\nsay number("42")\nsay text("x")\nmake r = random(1, 1)\nwhen r == 1 {\n  say "ok"\n}'));
+  });
+
+  test('alias italiani: le parole di prima funzionano ancora', async () => {
+    const codice = 'variabile n = 2\nfinché n > 0 {\n  scrivi n\n  n = n - 1\n}\n'
+      + 'funzione doppio(x) {\n  restituisci x * 2\n}\nscrivi doppio(3)\n'
+      + 'se vero {\n  scrivi lunghezza([1, 2])\n} altrimenti {\n  scrivi numero("1")\n}\n'
+      + 'ripeti 1 {\n  scrivi testo(5)\n}';
+    uguali(['2', '1', '6', '2', '5'], await uscitaDi(codice));
+  });
+
+  test('alias italiano: interrompi ferma il ciclo', async () => {
+    uguali(['1'], await uscitaDi('variabile i = 0\nripeti 10 {\n  i = i + 1\n  interrompi\n}\nscrivi i'));
   });
 
   // ---------- Avvio di tutti i test ----------
